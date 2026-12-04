@@ -1,0 +1,2 @@
+853f0ad94409e0a12c5a0715540a00dd564d6f2fe540f4588211ea6e3fa233f7  HermesAirgapBundle_v0.23.6_Win10_Desktop.zip
+b1e71585577eada5315550899677f2b7492eb1a04f805b9a4115bcf1dc45a6d6  HermesKurulumAsistani.exe

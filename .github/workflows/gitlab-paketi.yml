@@ -1,0 +1,72 @@
+# Regenerates gitlab-paketi/ in a temp dir, fails if any file contains an online
+# reference (https, www, github, .com, .io), and diffs it against the committed
+# folder so the pack cannot go stale.
+name: gitlab-paketi check
+
+on:
+  pull_request:
+    paths:
+      - 'gitlab-paketi/**'
+      - 'release-notes/*.md'
+      - 'CHANGELOG.md'
+      - '.github/scripts/gitlab_paketi.py'
+      - '.github/scripts/gitlab_paketi_readme.md.tpl'
+      - '.github/scripts/release_notes.py'
+      - '.github/workflows/gitlab-paketi.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'gitlab-paketi/**'
+      - 'release-notes/*.md'
+      - 'CHANGELOG.md'
+      - '.github/scripts/gitlab_paketi.py'
+      - '.github/scripts/gitlab_paketi_readme.md.tpl'
+      - '.github/scripts/release_notes.py'
+      - '.github/workflows/gitlab-paketi.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Hermes tag (empty = newest release-notes file)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Self-test, generate, and compare
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/gitlab_paketi.py --self-test
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(python3 -c '
+          import re, pathlib
+          tags = []
+          for p in pathlib.Path("release-notes").glob("v*.md"):
+              m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", p.stem)
+              if m:
+                  tags.append((tuple(int(x) for x in m.groups()), p.stem))
+          if not tags:
+              raise SystemExit("no release-notes/vX.Y.Z.md files")
+          print(max(tags)[1])
+          ')
+          fi
+          echo "Generating gitlab-paketi for $TAG"
+          python3 .github/scripts/gitlab_paketi.py --tag "$TAG" --out "$RUNNER_TEMP/gitlab-paketi"
+          if grep -RinE 'https?://|www\.|github|\.com\b|\.io\b' "$RUNNER_TEMP/gitlab-paketi"; then
+            echo 'forbidden online reference in generated gitlab-paketi' >&2
+            exit 1
+          fi
+          if [ -d gitlab-paketi ]; then
+            diff -ru gitlab-paketi "$RUNNER_TEMP/gitlab-paketi"
+          fi
