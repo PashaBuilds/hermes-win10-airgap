@@ -8,16 +8,27 @@ Source of the summary, in order:
   3. fallback: a short Turkish notice + the upstream English notes verbatim.
 Any failure in 1-2 falls through to 3; this script never fails the release because of notes.
 
+The current version's Turkish notes sit at the top of the release body. A "Önceki sürümler"
+section with every older airgap package follows. Repo CHANGELOG.md is regenerated from the
+same release-notes files (airgap section only; factory history is preserved).
+
 Outputs:
-  --out-summary  SURUM-NOTLARI-<tag>.md (summary + download/install footer; mail-ready)
-  --out-body     full release body = summary block (between markers) + package notes
+  --out-summary  SURUM-NOTLARI-<tag>.md (current summary + download/install footer + previous
+                 versions; mail-ready)
+  --out-body     full release body = notes block (between markers) + package notes
+  --out-changelog  optional; rewrite the airgap section of CHANGELOG.md
 """
 import argparse, json, os, re, sys, urllib.request, urllib.error
 
 UP = 'NousResearch/hermes-agent'
 START, END = '<!-- surum-notlari:start -->', '<!-- surum-notlari:end -->'
+AIRGAP_START, AIRGAP_END = '<!-- airgap-changelog:start -->', '<!-- airgap-changelog:end -->'
+FACTORY_START, FACTORY_END = '<!-- factory-changelog:start -->', '<!-- factory-changelog:end -->'
 TR_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
 STABLE = re.compile(r'^v(\d+)\.(\d+)\.(\d+)$')
+# GitHub release body limit is ~125_000 characters. Fold older notes before we get close.
+BODY_SOFT_LIMIT = 110_000
+KEEP_EXPANDED = 3
 
 
 def log(msg):
@@ -41,8 +52,162 @@ def ver(tag):
 
 def tr_date(iso):
     from datetime import datetime, timedelta, timezone
+    if not iso:
+        return ''
     t = datetime.strptime(iso[:19], '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=3)))
     return f'{t.day} {TR_MONTHS[t.month - 1]} {t.year}'
+
+
+def today_tr():
+    from datetime import datetime, timedelta, timezone
+    t = datetime.now(timezone(timedelta(hours=3)))
+    return f'{t.day} {TR_MONTHS[t.month - 1]} {t.year}'
+
+
+def default_notes_dir():
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'release-notes')
+
+
+def list_note_tags(ndir):
+    tags = []
+    if not os.path.isdir(ndir):
+        return tags
+    for name in os.listdir(ndir):
+        if name.endswith('.md') and ver(name[:-3]):
+            tags.append(name[:-3])
+    return tags
+
+
+def read_curated(tag, ndir):
+    path = os.path.join(ndir, f'{tag}.md')
+    if os.path.isfile(path):
+        return open(path, encoding='utf-8').read().strip()
+    return None
+
+
+def airgap_release_dates(repo):
+    dates = {}
+    try:
+        for page in range(1, 6):
+            rows = gh(f'repos/{repo}/releases?per_page=100&page={page}')
+            for r in rows:
+                tn = r.get('tag_name') or ''
+                if tn.startswith('hermes-') and ver(tn[len('hermes-'):]) and not r.get('draft'):
+                    dates[tn[len('hermes-'):]] = tr_date(r.get('published_at') or '')
+            if len(rows) < 100:
+                break
+    except Exception as e:  # noqa: BLE001
+        log(f'airgap release dates lookup failed: {e}')
+    return dates
+
+
+def all_airgap_tags(ndir, dates):
+    return sorted(set(list_note_tags(ndir)) | set(dates), key=ver)
+
+
+def note_for_tag(tag, ndir, missing=None):
+    text = read_curated(tag, ndir)
+    if text:
+        return text
+    if missing is not None:
+        missing.append(tag)
+    return 'Bu sürüm için kayıtlı Türkçe not yok.'
+
+
+def version_heading(tag, date, level=3):
+    hashes = '#' * level
+    return f'{hashes} Hermes {tag} — {date}' if date else f'{hashes} Hermes {tag}'
+
+
+def changelog_url(repo):
+    return f'https://github.com/{repo}/blob/main/CHANGELOG.md'
+
+
+def render_previous_section(chunks, collapsed, dropped, repo):
+    parts = ['## Önceki sürümler', '']
+    parts.extend(chunks)
+    if collapsed:
+        parts.append('<details>')
+        parts.append('<summary>Daha eski sürümler</summary>')
+        parts.append('')
+        parts.extend(collapsed)
+        parts.append('</details>')
+        parts.append('')
+    if dropped:
+        parts.append(f'_Daha eski notlar [CHANGELOG.md]({changelog_url(repo)}) dosyasındadır._')
+        parts.append('')
+    elif chunks or collapsed:
+        parts.append(f'_Tüm geçmiş notların repo kopyası: [CHANGELOG.md]({changelog_url(repo)})._')
+        parts.append('')
+    return '\n'.join(parts)
+
+
+def previous_versions_section(tag, ndir, dates, repo, current_len, pkg_len, missing=None):
+    older = [t for t in reversed(all_airgap_tags(ndir, dates)) if ver(t) and ver(t) < ver(tag)]
+    if not older:
+        return ''
+    items = []
+    for t in older:
+        block = version_heading(t, dates.get(t, '')) + '\n\n' + note_for_tag(t, ndir, missing) + '\n'
+        items.append(block)
+
+    def size_of(expanded, collapsed, dropped):
+        return current_len + pkg_len + 80 + len(render_previous_section(expanded, collapsed, dropped, repo))
+
+    # All expanded first. <details> does not shrink the GitHub body, so the only way
+    # to stay under the limit is to omit the oldest notes and point at CHANGELOG.md.
+    if size_of(items, [], False) <= BODY_SOFT_LIMIT:
+        return render_previous_section(items, [], False, repo)
+
+    kept = items[:]
+    dropped = False
+    while kept and size_of(kept, [], True) > BODY_SOFT_LIMIT:
+        kept = kept[:-1]
+        dropped = True
+    expanded, folded = kept, []
+    if len(kept) > KEEP_EXPANDED:
+        expanded, folded = kept[:KEEP_EXPANDED], kept[KEEP_EXPANDED:]
+    log(f'body near GitHub limit; kept={len(kept)} expanded={len(expanded)} folded={len(folded)} dropped={dropped}')
+    return render_previous_section(expanded, folded, dropped, repo)
+
+
+def airgap_changelog_section(ndir, dates, missing=None):
+    tags = list(reversed(all_airgap_tags(ndir, dates)))
+    lines = [
+        '## Airgap paketleri',
+        '',
+        'Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.',
+        '',
+    ]
+    for t in tags:
+        lines.append(version_heading(t, dates.get(t, ''), level=2))
+        lines.append('')
+        lines.append(note_for_tag(t, ndir, missing))
+        lines.append('')
+    return '\n'.join(lines).rstrip() + '\n'
+
+
+def write_changelog(path, airgap_section):
+    existing = open(path, encoding='utf-8').read() if os.path.isfile(path) else ''
+    factory = ''
+    if existing:
+        m = re.search(re.escape(FACTORY_START) + r'(.*?)' + re.escape(FACTORY_END), existing, flags=re.S)
+        if m:
+            factory = m.group(1).strip()
+        else:
+            factory = re.sub(r'^#\s*CHANGELOG\s*', '', existing).strip()
+            if factory and not re.match(r'##\s+Factory', factory):
+                factory = '## Factory ve kurulum asistanı\n\n' + factory
+    if not factory:
+        factory = '## Factory ve kurulum asistanı'
+    text = (
+        '# Değişiklik günlüğü\n\n'
+        f'{AIRGAP_START}\n{airgap_section.rstrip()}\n{AIRGAP_END}\n\n'
+        f'{FACTORY_START}\n{factory.rstrip()}\n{FACTORY_END}\n'
+    )
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text)
+    return text
 
 
 def upstream_releases():
@@ -127,6 +292,8 @@ def main():
     ap.add_argument('--package-notes', help='package/zip/install part of the body (markers block is stripped)')
     ap.add_argument('--out-summary', required=True)
     ap.add_argument('--out-body', required=True)
+    ap.add_argument('--out-changelog', help='rewrite the airgap section of this CHANGELOG.md (factory history is kept)')
+    ap.add_argument('--notes-dir', help='directory of curated release-notes/<tag>.md files')
     ap.add_argument('--no-curated', action='store_true', help='ignore release-notes/<tag>.md (testing)')
     a = ap.parse_args()
     tag = a.tag.strip()
@@ -134,9 +301,13 @@ def main():
     zip_name = f'HermesAirgapBundle_{tag}_Win10_Desktop'
     rel_url = f'https://github.com/{a.repo}/releases/tag/{rtag}'
     up_url = f'https://github.com/{UP}/releases/tag/{tag}'
+    ndir = a.notes_dir or default_notes_dir()
+    missing = []
 
     prev, prev_kind, date, up_body, window = None, '', '', '', []
+    dates = {}
     try:
+        dates = airgap_release_dates(a.repo)
         ups = upstream_releases()
         cur = next((r for r in ups if r['tag_name'] == tag), None)
         if cur:
@@ -147,6 +318,9 @@ def main():
     except Exception as e:  # noqa: BLE001
         log(f'upstream lookup failed: {e}')
 
+    if tag not in dates:
+        dates[tag] = today_tr()
+
     span = f'{prev} → {tag}' if prev else tag
     head = f'## Hermes Agent {span}: bu sürümde neler var?\n\n'
     meta = [f'Upstream yayın tarihi: {date}' if date else None,
@@ -156,7 +330,7 @@ def main():
         head += f'_{meta}_\n\n'
 
     summary, source = None, ''
-    curated = os.path.join(os.path.dirname(__file__), '..', '..', 'release-notes', f'{tag}.md')
+    curated = os.path.join(ndir, f'{tag}.md')
     if not a.no_curated and os.path.isfile(curated):
         summary, source = open(curated, encoding='utf-8').read().strip(), 'curated'
     if summary is None and prev:
@@ -188,22 +362,37 @@ def main():
             '`InstallOrUpdateHermesAirgapped.bat Pilot`, ardından `InstallOrUpdateHermesAirgapped.bat Auto CleanVenv` komutunu çalıştırın. '
             'Kurulum önceki sürümü yedekler; sorun olursa `RollbackHermesAirgapped.bat` son kurulumu geri alır.\n'
             + links)
-    full = head + summary + foot
-    with open(a.out_summary, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(full + '\n')
+    current = head + summary + foot
 
     pkg = ''
     if a.package_notes and os.path.isfile(a.package_notes):
         pkg = open(a.package_notes, encoding='utf-8').read()
         pkg = re.sub(re.escape(START) + r'.*?' + re.escape(END), '', pkg, flags=re.S)
         pkg = re.sub(r'^\s*(---\s*)?(## Paket bilgileri\s*)?', '', pkg).strip()
+
+    prev_md = previous_versions_section(tag, ndir, dates, a.repo, len(current), len(pkg) + 40, missing)
+    full = current + (('\n\n' + prev_md) if prev_md else '')
+    with open(a.out_summary, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(full + '\n')
+
     body = f'{START}\n{full}\n{END}\n\n---\n\n## Paket bilgileri\n\n{pkg}\n'
     with open(a.out_body, 'w', encoding='utf-8', newline='\n') as f:
         f.write(body)
+
+    if a.out_changelog:
+        # Repo CHANGELOG lists every known airgap version, not only those older than --tag.
+        cl_missing = []
+        section = airgap_changelog_section(ndir, dates, cl_missing)
+        write_changelog(a.out_changelog, section)
+        if cl_missing:
+            log('changelog tags without curated notes: ' + ', '.join(cl_missing))
+
+    if missing:
+        log('previous versions without curated notes: ' + ', '.join(missing))
     log(f'tag={tag} prev={prev} source={source} summary={len(full)} chars body={len(body)} chars')
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
-            f.write(f'source={source}\nprev={prev or ""}\n')
+            f.write(f'source={source}\nprev={prev or ""}\nmissing={",".join(missing)}\n')
     return 0
 
 

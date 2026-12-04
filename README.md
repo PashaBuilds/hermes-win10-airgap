@@ -63,7 +63,7 @@ Kurulum betiğinin yedek alma, doğrulama ve rollback adımları aynen geçerlid
 | [`archive/handoff-2026-10-21/`](archive/handoff-2026-10-21) | Önceki oturumdan devralınan tam paket (orijinal ZIP ve açılmış hâli): devir notu, factory v3–v4.6, pilot v1/v1.1, eski installer ve runbook'lar. |
 | [`archive/history-extracted/`](archive/history-extracted) | Arşivdeki bütün eski ZIP'lerin açılmış hâli, kolay okumak için. |
 | [`archive/delivered-zips/`](archive/delivered-zips) | Bu çalışmada teslim edilen ZIP'ler (pilot v1.2, masaüstü kiti, factory v4.7 / v4.8 / v4.8.1) ve `SHA256SUMS.txt`. |
-| [`CHANGELOG.md`](CHANGELOG.md) | Sürüm sürüm değişiklikler. |
+| [`CHANGELOG.md`](CHANGELOG.md) | Airgap paketlerinin birikimli Türkçe sürüm notları ve factory / kurulum asistanı değişiklikleri. |
 
 ## Dokümanlar
 

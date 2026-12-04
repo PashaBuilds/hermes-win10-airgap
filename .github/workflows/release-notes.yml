@@ -1,6 +1,7 @@
-# Regenerates only the Turkish "bu sürümde neler var?" block of an existing airgap release and
-# its SURUM-NOTLARI-<tag>.md asset. Does not build, upload or delete the zip; the package part
-# of the release body is kept as is. Use after editing release-notes/<tag>.md or the script.
+# Regenerates the Turkish "bu sürümde neler var?" block of an existing airgap release (including
+# the "Önceki sürümler" history), its SURUM-NOTLARI-<tag>.md asset, and the airgap section of
+# CHANGELOG.md. Does not build, upload or delete the zip; the package part of the release body
+# is kept as is. Use after editing release-notes/<tag>.md or the script.
 name: Release notes (Turkish summary only)
 
 on:
@@ -46,7 +47,8 @@ jobs:
           NOTES_LLM_MODEL: ${{ vars.NOTES_LLM_MODEL }}
         run: |
           python3 .github/scripts/release_notes.py --tag "$TAG" --package-notes "$RUNNER_TEMP/current.md" \
-            --out-summary "$RUNNER_TEMP/SURUM-NOTLARI-$TAG.md" --out-body "$RUNNER_TEMP/body.md"
+            --out-summary "$RUNNER_TEMP/SURUM-NOTLARI-$TAG.md" --out-body "$RUNNER_TEMP/body.md" \
+            --out-changelog CHANGELOG.md
           test -s "$RUNNER_TEMP/body.md"
           cat "$RUNNER_TEMP/SURUM-NOTLARI-$TAG.md" >> "$GITHUB_STEP_SUMMARY"
 
@@ -57,3 +59,15 @@ jobs:
           gh release edit "hermes-$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/body.md"
           gh release upload "hermes-$TAG" "$RUNNER_TEMP/SURUM-NOTLARI-$TAG.md" --repo "$GITHUB_REPOSITORY" --clobber
           gh release view "hermes-$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[]|"\(.name) \(.size)"'
+
+      - name: Commit updated CHANGELOG.md
+        if: github.event.inputs.dry_run != 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add CHANGELOG.md
+          if git diff --cached --quiet; then echo 'CHANGELOG.md unchanged'; exit 0; fi
+          git commit -m "docs: airgap CHANGELOG $TAG"
+          git push origin HEAD:main
