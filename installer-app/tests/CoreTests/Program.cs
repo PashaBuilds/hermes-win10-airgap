@@ -31,7 +31,7 @@ static class Program
         Directory.CreateDirectory(tmp);
         try
         {
-            Json(); Versions(); RedactorTests(); ParserTests(); CommandTests();
+            Json(); Versions(); RedactorTests(); ParserTests(); CommandTests(); StopProcessCommandTests();
             Certs(tmp);
             CertInstall(tmp, Arg(args, "--certifi"));
             CertStatusTests(tmp);
@@ -135,6 +135,57 @@ static class Program
         Check("rollback has no -CleanVenv", !BundleInstaller.BuildCommand(@"C:\b", "Rollback", false).Contains("CleanVenv"));
         Check("Win32 arg quoting", ProcessRunner.Quote("a b\\") == "\"a b\\\\\"" && ProcessRunner.Quote("plain") == "plain" && ProcessRunner.Quote("x\"y z") == "\"x\\\"y z\"");
     }
+
+
+    static void StopProcessCommandTests()
+    {
+        Console.WriteLine("== stop-process PowerShell command");
+        Check("empty list yields empty command", HermesCommands.BuildStopProcessCommand(new RunningHermesProcess[0]) == "");
+        Check("null list yields empty command", HermesCommands.BuildStopProcessCommand(null) == "");
+        Check("invalid entries skipped", HermesCommands.BuildStopProcessCommand(new[] {
+            new RunningHermesProcess("", 10), new RunningHermesProcess("python", 0), null
+        }) == "");
+
+        var one = HermesCommands.BuildStopProcessCommand(new[] { new RunningHermesProcess("python", 15480) });
+        Check("single process matches expected command",
+            one == "Get-Process -Id 15480 -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in 'python' } | Stop-Process -Force", one);
+
+        var many = HermesCommands.BuildStopProcessCommand(new[] {
+            new RunningHermesProcess("python", 15480),
+            new RunningHermesProcess("python", 8220),
+            new RunningHermesProcess("bash", 23660)
+        });
+        var expectedMany = "Get-Process -Id 15480,8220,23660 -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in 'python','bash' } | Stop-Process -Force";
+        Check("several processes: ids in order, unique names", many == expectedMany, many);
+        Check("display format python [15480]", new RunningHermesProcess("python", 15480).ToString() == "python [15480]");
+
+        var dup = HermesCommands.BuildStopProcessCommand(new[] {
+            new RunningHermesProcess("python", 11),
+            new RunningHermesProcess("python", 11),
+            new RunningHermesProcess("Python", 12)
+        });
+        Check("duplicate PID dropped once; name case kept from first",
+            dup == "Get-Process -Id 11,12 -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in 'python' } | Stop-Process -Force", dup);
+
+        var quoted = HermesCommands.BuildStopProcessCommand(new[] { new RunningHermesProcess("o'reilly", 9) });
+        Check("process name apostrophe doubled for PowerShell",
+            quoted.Contains("$_.ProcessName -in 'o''reilly'"), quoted);
+
+        const int n = 40;
+        var longList = Enumerable.Range(1, n).Select(i => new RunningHermesProcess(i % 2 == 0 ? "python" : "bash", 10000 + i)).ToList();
+        var wrapped = HermesCommands.BuildStopProcessCommand(longList, 88);
+        Check("long list is wrapped with backtick continuations", wrapped.Contains("`") && wrapped.Contains("\n"), wrapped.Length.ToString());
+        Check("wrapped command still contains every PID", Enumerable.Range(1, n).All(i => wrapped.Contains((10000 + i).ToString())), wrapped);
+        Check("wrapped command names stay filtered to detected processes",
+            wrapped.Contains("'python'") && wrapped.Contains("'bash'") && !wrapped.Contains("'notepad'"));
+        var flat = wrapped.Replace("`\r\n", " ").Replace("`\n", " ").Replace("\r\n", " ").Replace("\n", " ").Replace("`", "");
+        while (flat.Contains("  ")) flat = flat.Replace("  ", " ");
+        flat = flat.Replace(", ", ",");
+        var unwrapped = HermesCommands.BuildStopProcessCommand(longList, 0);
+        Check("unwrap of wrapped command matches no-wrap form", flat.Trim() == unwrapped, "flat=[" + flat + "] vs [" + unwrapped + "]");
+        Check("no-wrap long list is a single line", !unwrapped.Contains("\n") && unwrapped.StartsWith("Get-Process -Id ") && unwrapped.EndsWith(" | Stop-Process -Force"));
+    }
+
 
     // ------------------------------------------------------------------ certificates
     static X509Certificate2 MakeCa(string cn, DateTimeOffset from, DateTimeOffset to, out RSA key)

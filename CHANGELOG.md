@@ -284,6 +284,12 @@ _Upstream yayın tarihi: 5 Kasım 2026 · karşılaştırma: önceki airgap pake
 <!-- factory-changelog:start -->
 ## Factory ve kurulum asistanı
 
+## Kurulum Asistanı v1.0.3 — 2026-12-04
+- **Açık süreç uyarısı:** Hermes açıkken çıkan pencerede, tespit edilen süreçleri kapatan kopyalanabilir bir PowerShell komutu gösteriliyor. Komut salt okunur, eşit aralıklı bir metin kutusunda duruyor; **Komutu kopyala** düğmesi panoya kopyalıyor ve kısa bir "Kopyalandı" bildirimi veriyor.
+- **Güvenlik:** Komut `Get-Process -Id ...` ile yalnızca listedeki PID'leri alıyor ve `ProcessName` süzgeciyle yalnızca asistanın gördüğü süreç adlarını (ör. `python`, `bash`) hedefliyor. Böylece PID yeniden kullanılırsa alakasız bir süreç kapatılmıyor. Asistan süreçleri kendisi kapatmıyor; komutu kullanıcı PowerShell'de çalıştırıyor.
+- **Kayıt:** Aynı komut kurulum kaydına da yazılıyor. Tamam hâlâ süreçleri yeniden kontrol ediyor, İptal kurulumu durduruyor.
+- **Testler:** Komut üretimi boş, tek, birden fazla ve uzun (satır kaydırmalı) PID listeleri için birim testleriyle doğrulanıyor.
+
 ## Kurulum Asistanı v1.0.2 — 2026-11-27
 - **Sahada görülen sorun:** "Kurulum / güncellemeyi atla" işaretliyken asistan güncelleme yapmadı. Buna rağmen kurulum adımında yeşil tik ve "Hermes hazır" gösterdi; Hermes 0.23.0'da kaldı.
 - **Yeni davranış:**
