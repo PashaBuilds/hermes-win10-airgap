@@ -1,0 +1,10 @@
+*.zip
+*.exe
+*.7z
+*.msi
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.swp
+*~

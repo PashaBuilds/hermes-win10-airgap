@@ -10,6 +10,9 @@
 #   section with every older airgap package: .github/scripts/release_notes.py. The same script
 #   rewrites the airgap section of CHANGELOG.md (factory history is kept). CHANGELOG is uploaded
 #   as a release asset and committed to main; the zip and its SHA256 are not modified.
+# - After publish, .github/scripts/gitlab_paketi.py rebuilds the link-free gitlab-paketi/ folder
+#   (README, CHANGELOG, release-notes, SHA256SUMS, paste-ready description), commits it to main
+#   and attaches gitlab-paketi-vX.Y.Z.zip to the same release.
 name: Airgap bundle release
 
 on:
@@ -274,7 +277,27 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
 
 
-      - name: Commit updated CHANGELOG.md
+      - name: Build gitlab-paketi and attach zip
+        if: steps.ver.outputs.skip != 'true' && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $tag = '${{ steps.ver.outputs.tag }}'
+          $rtag = '${{ steps.ver.outputs.rtag }}'
+          $zip = '${{ steps.verify.outputs.zip }}'
+          $shaFile = "$zip.sha256"
+          if (-not (Test-Path $shaFile)) { throw "missing $shaFile" }
+          $outDir = Join-Path $env:GITHUB_WORKSPACE 'gitlab-paketi'
+          $outZip = Join-Path $env:RUNNER_TEMP "gitlab-paketi-$tag.zip"
+          & '${{ steps.py.outputs.python-path }}' .github/scripts/gitlab_paketi.py --tag $tag `
+            --out $outDir --out-zip $outZip --zip-root hermes --zip-sha-file $shaFile
+          if ($LASTEXITCODE -ne 0) { throw 'gitlab_paketi.py failed' }
+          gh release upload $rtag $outZip --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'gitlab-paketi zip upload failed' }
+          exit 0
+
+      - name: Commit updated CHANGELOG.md and gitlab-paketi
         if: steps.ver.outputs.skip != 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         continue-on-error: true
         shell: pwsh
@@ -283,10 +306,10 @@ jobs:
           if (-not (Test-Path $changelog)) { Write-Host 'CHANGELOG.md missing; skip commit'; exit 0 }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add CHANGELOG.md
+          git add --all -- CHANGELOG.md gitlab-paketi
           git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) { Write-Host 'CHANGELOG.md unchanged'; exit 0 }
-          git commit -m "docs: airgap CHANGELOG ${{ steps.ver.outputs.tag }}"
+          if ($LASTEXITCODE -eq 0) { Write-Host 'CHANGELOG.md and gitlab-paketi unchanged'; exit 0 }
+          git commit -m "docs: airgap CHANGELOG and gitlab-paketi ${{ steps.ver.outputs.tag }}"
           git push origin HEAD:main
           exit 0
 
