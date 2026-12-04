@@ -268,16 +268,24 @@ namespace HermesKurulum
         bool ConfirmStart()
         {
             if (SkipInstallCheck.IsChecked == true) return true;
-            var running = HermesCommands.RunningHermes(_paths);
+            var running = HermesCommands.ListRunningHermes(_paths);
             while (running.Count > 0)
             {
-                var r = MessageBox.Show("Hermes şu an açık. Kurulumdan önce masaüstü penceresini ve hermes çalışan komut satırlarını kapatın.\n\nAçık olanlar: " +
-                                        string.Join(", ", running) + "\n\nKapattıktan sonra Tamam'a basın (vazgeçmek için İptal).", Title,
-                                        MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.OK);
-                if (r != MessageBoxResult.OK) return false;
-                running = HermesCommands.RunningHermes(_paths);
+                var cmd = HermesCommands.BuildStopProcessCommand(running);
+                _log.Warn("Hermes hâlâ açık: " + string.Join(", ", running));
+                if (!string.IsNullOrEmpty(cmd))
+                    _log.Info("Süreçleri kapatmak için PowerShell komutu: " + FlattenCommandForLog(cmd));
+                var dlg = new RunningHermesDialog(running) { Owner = this, Icon = Icon };
+                if (dlg.ShowDialog() != true) return false;
+                running = HermesCommands.ListRunningHermes(_paths);
             }
             return true;
+        }
+
+        static string FlattenCommandForLog(string cmd)
+        {
+            if (string.IsNullOrEmpty(cmd)) return "";
+            return cmd.Replace("`\r\n", " ").Replace("`\n", " ").Replace("\r\n", " ").Replace("\n", " ").Replace("`", "").Trim();
         }
 
         // ------------------------------------------------------------------ page 1: package
