@@ -100,7 +100,7 @@ Hermes ev klasörü `%LOCALAPPDATA%\hermes` yolundadır. Kurulum yedeği `%LOCAL
 - `README.md` bu kılavuzu tutar.
 - `CHANGELOG.md` birikimli sürüm geçmişini tutar.
 - `release-notes/` klasörü her sürümün Türkçe notunu tutar.
-- `RELEASE-ACIKLAMASI-v0.23.6.md` dosyası Releases sayfasına yapıştırılacak açıklamayı tutar.
+- `RELEASE-ACIKLAMASI-v0.23.6.md` dosyası Releases sayfasına yapıştırılacak kısa açıklamayı tutar. Yalnızca bu sürümün öne çıkanları, kurulum özeti ve SHA256 değerleri yer alır.
 - `SHA256SUMS.txt` zip ve exe bütünlük özetini tutar.
 - `.gitignore` zip ve exe dosyalarının yanlışlıkla commit edilmesini önler.
 

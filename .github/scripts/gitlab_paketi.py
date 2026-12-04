@@ -3,9 +3,10 @@
 
 The folder is meant to be the first (and later) commit of a company GitLab
 project that stays air-gapped. It contains only local text: a Kurulum Asistanı
-centred README, a link-free CHANGELOG, curated release notes, a paste-ready
-release description, SHA256SUMS and a .gitignore. Zip and exe stay out of git;
-they belong on the GitLab Releases page.
+centred README, a link-free CHANGELOG, curated release notes, a short
+paste-ready release description for this version only, SHA256SUMS and a
+.gitignore. Zip and exe stay out of git; they belong on the GitLab Releases
+page.
 
 Reuses tag listing and note loading from release_notes.py. SHA256 values are
 never invented: they come from explicit arguments, sidecar files, or published
@@ -216,6 +217,88 @@ def dates_from_changelog(changelog: str) -> dict:
     return dates
 
 
+MAX_HIGHLIGHT_BULLETS = 8
+MAX_BULLET_CHARS = 280
+HIGHLIGHT_HEADING = re.compile(r'öne çıkanlar', re.I)
+SKIP_SECTION = re.compile(r'indirme|kurulum|dosyalar ve|bütünlük|sha256', re.I)
+HEADING_LINE = re.compile(r'^(#{1,6})\s+(.+?)\s*$')
+BOLD_LEAD = re.compile(r'^(-\s+\*\*[^*]+\*\*)\s*(.*)$')
+
+
+def _heading_title(line: str) -> str | None:
+    m = HEADING_LINE.match(line)
+    return m.group(2).strip() if m else None
+
+
+def _bullets_from(body: str) -> list[str]:
+    bullets: list[str] = []
+    current: list[str] = []
+    for line in body.splitlines():
+        if line.startswith('- '):
+            if current:
+                bullets.append('\n'.join(current).strip())
+            current = [line]
+        elif current and (line.startswith('  ') or line.startswith('\t')):
+            current.append(line)
+        elif current:
+            bullets.append('\n'.join(current).strip())
+            current = []
+    if current:
+        bullets.append('\n'.join(current).strip())
+    return [b for b in bullets if b]
+
+
+def trim_bullet(bullet: str) -> str:
+    """Collapse wrapping and keep a short, deterministic form of one list item."""
+    text = re.sub(r'\s+', ' ', bullet).strip()
+    if len(text) <= MAX_BULLET_CHARS:
+        return text
+    m = BOLD_LEAD.match(text)
+    if m:
+        title = m.group(1).rstrip()
+        if not title.endswith('.'):
+            title += '.'
+        return title
+    # First sentence, otherwise a hard cap at a word boundary.
+    cut = re.match(r'^(.{1,' + str(MAX_BULLET_CHARS) + r'}?[.!?])(\s|$)', text)
+    if cut:
+        return cut.group(1).strip()
+    trimmed = text[:MAX_BULLET_CHARS].rsplit(' ', 1)[0].rstrip('.,;:') + '.'
+    return trimmed
+
+
+def highlights_from_note(text: str) -> list[str]:
+    """Take top bullets from Öne çıkanlar, else the first non-install section.
+
+    Capped and trimmed so the GitLab release description stays short and the
+    gitlab-paketi CI diff stays deterministic.
+    """
+    sections: list[tuple[str, list[str]]] = [('', [])]
+    for line in (text or '').splitlines():
+        title = _heading_title(line)
+        if title is not None:
+            sections.append((title, []))
+        else:
+            sections[-1][1].append(line)
+
+    def take(body_lines: list[str]) -> list[str]:
+        bullets = _bullets_from('\n'.join(body_lines))
+        return [trim_bullet(b) for b in bullets[:MAX_HIGHLIGHT_BULLETS]]
+
+    for title, lines in sections:
+        if title and HIGHLIGHT_HEADING.search(title):
+            found = take(lines)
+            if found:
+                return found
+    for title, lines in sections:
+        if title and SKIP_SECTION.search(title):
+            continue
+        found = take(lines)
+        if found:
+            return found
+    return []
+
+
 def installer_version_from_csproj(root: str) -> str | None:
     path = os.path.join(root, 'installer-app', 'src', 'HermesKurulumAsistani.csproj')
     if not os.path.isfile(path):
@@ -238,9 +321,28 @@ def sha256sums_text(entries: list[tuple[str, str]]) -> str:
     return '\n'.join(lines) + '\n'
 
 
-def build_release_description(tag: str, current: str, older: list[tuple[str, str, str]],
+def build_release_description(tag: str, highlights: list[str],
                               zip_name: str, zip_sha: str, exe_name: str, exe_sha: str) -> str:
-    parts = [current.strip(), '']
+    if not highlights:
+        raise SystemExit(f'no highlights could be derived from release-notes/{tag}.md')
+    parts = [f'# Hermes Agent {tag}', '']
+    parts.append('## Bu sürümde öne çıkanlar')
+    parts.append('')
+    parts.extend(highlights)
+    parts.append('')
+    parts.append('## Kurulum')
+    parts.append('')
+    parts.append(
+        'Kurulum **Hermes Kurulum Asistanı** ile yapılır. '
+        f'`{exe_name}` dosyasını `{zip_name}` dosyasının yanına koyun ve çalıştırın. '
+        'Asistan aynı klasördeki zip paketini kendiliğinden seçer.'
+    )
+    parts.append('')
+    parts.append(
+        'Asistan sırasıyla paketi kontrol eder, şirket sertifikasını işler, kurulumu çalıştırır '
+        've isteğe bağlı model bağlantısını sorar. Ayrıntılı adımlar `README.md` dosyasındadır.'
+    )
+    parts.append('')
     parts.append('## Dosyalar ve SHA256')
     parts.append('')
     parts.append('Bu sürümün Releases sayfasına eklenecek dosyalar şunlardır.')
@@ -257,27 +359,10 @@ def build_release_description(tag: str, current: str, older: list[tuple[str, str
     parts.append(f'Get-FileHash .\\{exe_name} -Algorithm SHA256')
     parts.append('```')
     parts.append('')
-    parts.append(f'Kurulum için `{exe_name}` dosyasını zip dosyasının yanına koyup çalıştırın. Ayrıntılar `README.md` dosyasındadır.')
-    parts.append('')
-    if older:
-        parts.append('## Önceki sürümler')
-        parts.append('')
-        for t, date, body in older:
-            heading = f'### Hermes {t} — {date}' if date else f'### Hermes {t}'
-            parts.append(heading)
-            parts.append('')
-            parts.append(body.strip())
-            parts.append('')
+    parts.append(
+        'Önceki sürümler ve tüm değişiklikler için `CHANGELOG.md` ve `release-notes/` klasörüne bakın.'
+    )
     return '\n'.join(parts).rstrip() + '\n'
-
-
-def collect_older(tag: str, ndir: str, dates: dict) -> list[tuple[str, str, str]]:
-    older_tags = [t for t in reversed(rn.all_airgap_tags(ndir, dates)) if rn.ver(t) and rn.ver(t) < rn.ver(tag)]
-    rows = []
-    for t in older_tags:
-        body = strip_online_refs(rn.note_for_tag(t, ndir) or '')
-        rows.append((t, dates.get(t, ''), body))
-    return rows
 
 
 def zip_folder(src_dir: str, zip_path: str, inner_root: str) -> None:
@@ -353,19 +438,12 @@ def build(a: argparse.Namespace) -> int:
     if not current_raw:
         raise SystemExit(f'no curated notes at {ndir}/{tag}.md')
     current = strip_online_refs(current_raw)
+    highlights = highlights_from_note(current)
 
     changelog = open(changelog_src, encoding='utf-8').read()
     dates = rn.airgap_release_dates(repo)
     dates.update(dates_from_changelog(changelog))
     # Local changelog dates win for already-published packages if lookup is empty.
-
-    older = collect_older(tag, ndir, dates)
-
-    heading_date = dates.get(tag, '')
-    if heading_date:
-        current_headed = f'## Hermes Agent {tag}: bu sürümde neler var?\n\n_Airgap paketinin yayın tarihi: {heading_date}_\n\n' + current
-    else:
-        current_headed = f'## Hermes Agent {tag}: bu sürümde neler var?\n\n' + current
 
     tpl = open(template_path(), encoding='utf-8').read()
     readme = render(tpl, {
@@ -387,7 +465,7 @@ def build(a: argparse.Namespace) -> int:
     write_text(
         os.path.join(out_dir, f'RELEASE-ACIKLAMASI-{tag}.md'),
         strip_online_refs(build_release_description(
-            tag, current_headed, older, zip_name, zip_sha, exe_name, exe_sha
+            tag, highlights, zip_name, zip_sha, exe_name, exe_sha
         )),
     )
 
@@ -428,6 +506,54 @@ def self_test() -> int:
         raise SystemExit('self-test: KAYNAK.txt mentioned more than once')
     if not any(line.startswith('- **Bütünlük:**') for line in cleaned.splitlines()):
         raise SystemExit('self-test: list item newline was eaten:\n' + cleaned)
+    sample_notes = (
+        '**Kısaca:** uzun bir giriş paragrafı burada durur ve açıklamaya girmemelidir.\n'
+        '\n'
+        '### Öne çıkanlar\n'
+        '\n'
+        '- **Birinci madde geldi.** Bu cümle kısa maddede kalır.\n'
+        '- **İkinci madde değişti.** ' + ('uzatma ' * 40) + 'bitmedi.\n'
+        '- **Üçüncü madde düzeldi.** Kisa kalir.\n'
+        '- **Dördüncü madde sadeleşti.**\n'
+        '- **Beşinci madde hızlandı.**\n'
+        '- **Altıncı madde küçüldü.**\n'
+        '- **Yedinci madde taşındı.**\n'
+        '- **Sekizinci madde eklendi.**\n'
+        '- **Dokuzuncu madde kapıdan içeri alınmaz.** Bu madde tavanı aştığı için düşer.\n'
+        '\n'
+        '### Küçük düzeltmeler ve iyileştirmeler\n'
+        '\n'
+        '- **Bu bölüm alınmaz.** Yalnızca öne çıkanlar kullanılır.\n'
+        '\n'
+        '### İndirme ve kurulum\n'
+        '\n'
+        '- **Paket:** bu bölüm yedek listede de atlanır.\n'
+    )
+    got = highlights_from_note(sample_notes)
+    if len(got) != 8:
+        raise SystemExit(f'self-test: expected 8 highlights, got {len(got)}: {got}')
+    if 'Dokuzuncu' in '\n'.join(got) or 'alınmaz' in '\n'.join(got):
+        raise SystemExit('self-test: cap or section filter failed: ' + repr(got))
+    if 'uzatma' in got[1]:
+        raise SystemExit('self-test: long bullet was not trimmed: ' + got[1])
+    if not got[1].startswith('- **İkinci madde değişti.**'):
+        raise SystemExit('self-test: trimmed bullet lost its title: ' + got[1])
+    if 'Bu cümle kısa maddede kalır.' not in got[0]:
+        raise SystemExit('self-test: short bullet was over-trimmed: ' + got[0])
+
+    fallback_notes = (
+        '### İndirme ve kurulum\n'
+        '\n'
+        '- **Paket:** atlanmalı.\n'
+        '\n'
+        '### Diğer değişiklikler\n'
+        '\n'
+        '- **Yedek maddesi kaldı.** Bu bölüm öne çıkanlar yokken kullanılır.\n'
+    )
+    fb = highlights_from_note(fallback_notes)
+    if fb != ['- **Yedek maddesi kaldı.** Bu bölüm öne çıkanlar yokken kullanılır.']:
+        raise SystemExit('self-test: fallback highlights failed: ' + repr(fb))
+
     log('self-test passed')
     return 0
 
