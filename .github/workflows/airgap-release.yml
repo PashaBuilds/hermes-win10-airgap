@@ -6,7 +6,10 @@
 # - workflow_dispatch: optional "version" (e.g. v0.22.5); empty = latest stable release.
 # - Existing releases/tags are never modified or replaced (release-notes.yml only rewrites the
 #   Turkish notes block and the SURUM-NOTLARI asset of an existing release).
-# - Release body starts with a Turkish summary vs the previous version: .github/scripts/release_notes.py.
+# - Release body starts with a Turkish summary vs the previous version, then a "Önceki sürümler"
+#   section with every older airgap package: .github/scripts/release_notes.py. The same script
+#   rewrites the airgap section of CHANGELOG.md (factory history is kept). CHANGELOG is uploaded
+#   as a release asset and committed to main; the zip and its SHA256 are not modified.
 name: Airgap bundle release
 
 on:
@@ -244,7 +247,8 @@ jobs:
           $tag = '${{ steps.ver.outputs.tag }}'
           & '${{ steps.py.outputs.python-path }}' .github/scripts/release_notes.py --tag $tag `
             --package-notes (Join-Path $env:RUNNER_TEMP 'notes.md') `
-            --out-summary (Join-Path $env:RUNNER_TEMP "SURUM-NOTLARI-$tag.md") --out-body (Join-Path $env:RUNNER_TEMP 'body.md')
+            --out-summary (Join-Path $env:RUNNER_TEMP "SURUM-NOTLARI-$tag.md") --out-body (Join-Path $env:RUNNER_TEMP 'body.md') `
+            --out-changelog (Join-Path $env:GITHUB_WORKSPACE 'CHANGELOG.md')
           exit 0
 
       - name: Publish GitHub Release
@@ -259,9 +263,32 @@ jobs:
           $assets = @($zip, "$zip.sha256")
           $sum = Join-Path $env:RUNNER_TEMP "SURUM-NOTLARI-$tag.md"
           if (Test-Path $sum) { $assets += $sum }
+          $cl = Join-Path $env:GITHUB_WORKSPACE 'CHANGELOG.md'
+          if (Test-Path $cl) {
+            $clAsset = Join-Path $env:RUNNER_TEMP 'CHANGELOG.md'
+            Copy-Item $cl $clAsset -Force
+            $assets += $clAsset
+          }
           gh release create $rtag @assets --repo $env:GITHUB_REPOSITORY --target $env:TARGET_SHA `
             --title "Hermes $tag - Windows 10 airgap paketi" --notes-file $body
           if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
+
+
+      - name: Commit updated CHANGELOG.md
+        if: steps.ver.outputs.skip != 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $changelog = Join-Path $env:GITHUB_WORKSPACE 'CHANGELOG.md'
+          if (-not (Test-Path $changelog)) { Write-Host 'CHANGELOG.md missing; skip commit'; exit 0 }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add CHANGELOG.md
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'CHANGELOG.md unchanged'; exit 0 }
+          git commit -m "docs: airgap CHANGELOG ${{ steps.ver.outputs.tag }}"
+          git push origin HEAD:main
+          exit 0
 
       - name: Upload factory logs
         if: always() && steps.ver.outputs.skip != 'true'
