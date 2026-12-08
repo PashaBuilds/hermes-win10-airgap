@@ -107,6 +107,15 @@ static textual assertions; real Windows v4.3 run not yet independently tested.
   electron-builder config unchanged; native.py only adds phase timing; pm/lock.json same names
   (llamacpp version bump only). Worker selection on v0.22.4 = the same 9 tools.
 
+## v4.8.2 (2026-12-08)
+- Hermes v1.0.0 (`e271ab6715`) moved Chromium from the sealed bundle into
+  `_FIRST_USE_TOOLS` on every platform. The browser downloads it on first use.
+  The airgap worker re-stages the same PM package (`OFFLINE_REINCLUDE`) so
+  `pm.installed_package("chromium")` finds `chrome.exe` with no network.
+- `check_worker.py` fails unless the first-use set is exactly `{chromium}` and
+  the win32-x64 selection equals the allowlist. `Assert-MinimalApp` requires
+  `chrome.exe` under `tools`.
+
 ## v4.8.1 (2026-10-23)
 - Real v0.22.4 build succeeded (bundled CLI "Hermes Agent v0.22.4 stable"; tools uncompressed MB:
   agent-browser 10, chromium 393, ffmpeg 427, git 384, node 111, npm 12, python 148, ripgrep 4, uv 46).

@@ -37,7 +37,7 @@ Factory v4.4–v4.5'in ürettiği resmî paket (masaüstü MSIX + native payload
 | ✅ Kalıyor | `ffmpeg` | Upstream'de **`optional=False`**: `pm/install.py`'deki sağlık kontrolü eksik olduğunu "not installed or outdated" diye raporluyor. Çevrimdışı makinede bu, onarma denemesine yol açabilir. |
 | ✅ Kalıyor | `ripgrep` | Arama aracı (2 MB). Upstream'de `optional=False`. |
 | ✅ Kalıyor | `git` | Windows'ta terminal aracı `pm.shell.bash()` üzerinden Git Bash istiyor. Kullanıcının isteğiyle kesin kalsın. |
-| ✅ Kalıyor | `chromium`, `agent-browser` | Tarayıcı aracı; kullanıcı istedi (intranet sayfaları için). |
+| ✅ Kalıyor | `chromium` | Tarayıcı aracı (`browser_exec`). v0.22.6 `agent-browser` paketini kaldırdı. v1.0.0 Chromium'u mühürlü paketten çıkarıp ilk kullanımda indirtiyor. Airgap paketi aynı PM derlemesini geri koyar. İntranet makinesi indiremez. |
 | ❌ Çıktı | `llamacpp-cpu`, `-cuda`, `-hip`, `-vulkan`, `-metal` | Modeller şirket sunucusunda; bu PC'de model çalıştırılmayacak. |
 | ❌ Çıktı | `cua-driver` | Computer use. Upstream'de `default=True`, ama sadece `hermes pm install` ve `hermes update` sırasında kuruluyor; masaüstü uygulaması açılışta kurmaya çalışmıyor. |
 | ❌ Çıktı | `gh` | Intranette GitHub yok. |

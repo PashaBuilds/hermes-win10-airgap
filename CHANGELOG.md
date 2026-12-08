@@ -317,7 +317,11 @@ _Upstream yayın tarihi: 5 Kasım 2026 · karşılaştırma: önceki airgap pake
 - **Türkçe sürüm özeti:** Her airgap release'inin açıklaması artık o Hermes sürümünde bir önceki sürüme göre gelenleri anlatan Türkçe bir özetle başlıyor; aynı metin `SURUM-NOTLARI-<sürüm>.md` olarak release'e ekleniyor (`.github/scripts/release_notes.py`, ayrıntı: `release-notes/README.md`).
 - **Yeni workflow:** `release-notes.yml` zip'e dokunmadan var olan bir release'in yalnızca özetini yeniliyor.
 
-## Factory v4.8.1 — 2026-10-23 (güncel)
+## Factory v4.8.2 — 2026-12-08 (güncel)
+- **Chromium:** Hermes v1.0.0, Chromium'u mühürlü masaüstü paketinden çıkardı. Tarayıcı aracı onu ilk kullanımda indiriyor. İnternetsiz kurulum indiremez. Worker aynı PM paketini payload'a geri koyuyor. `chrome.exe` yoksa factory paketi reddediyor.
+- **Kontrol:** `tests/check_worker.py` seçimin izin listesiyle örtüşmesini ve ilk kullanım kümesinin tam olarak `chromium` olmasını istiyor. Küme kayarsa derleme duruyor.
+
+## Factory v4.8.1 — 2026-10-23
 - **Düzeltme:** ASCII dışı dosya adı kontrolünde `-notmatch` yerine `-cnotmatch` kullanılıyor. Windows PowerShell 5.1, tr-TR yerel ayarda `I` harfini `ı` yaptığı için `LICENSE.electron.txt` yanlışlıkla reddediliyordu.
 - **Gözlem:** desktop.py `--win msix` verdiği için MSIX yan ürün olarak oluşuyor. Pakete girmiyor; yorumlar buna göre düzeltildi.
 - **Sonuç:** v0.22.4 paketi üretildi ve intranette `Auto CleanVenv` ile **sorunsuz kuruldu** (23–26.10).

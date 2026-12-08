@@ -1,4 +1,4 @@
-﻿HERMES - WINDOWS 10 INTRANET MASAÜSTÜ PAKETİ (minimal, factory v4.8)
+﻿HERMES - WINDOWS 10 INTRANET MASAÜSTÜ PAKETİ (minimal, factory v4.8.2)
 Sürüm: BUNDLE.json -> "release"
 =============================================================================
 
@@ -7,7 +7,9 @@ Sürüm: BUNDLE.json -> "release"
                        (app\resources\agent-payload). CLI de aynı runtime'ı kullanır.
 - app-manifest.tsv     Her dosyanın SHA256'sı. Installer kopyaladığı HER dosyayı doğrular.
 - Araçlar              python, uv, node, npm, ffmpeg, ripgrep, git (Git Bash),
-                       chromium + agent-browser (tarayıcı aracı).
+                       chromium (tarayıcı aracı browser_exec bunu kullanır).
+                       Upstream v1.0.0 Chromium'u ilk kullanımda indirir. Bu paket
+                       aynı derlemeyi içinde taşır. İntranet makinesi indirmez.
 - Yok                  llama.cpp (yerel model sunucusu), cua-driver (bilgisayar kontrolü),
                        gh (GitHub CLI), bws (Bitwarden), MSIX. Modeller şirket sunucusunda.
 

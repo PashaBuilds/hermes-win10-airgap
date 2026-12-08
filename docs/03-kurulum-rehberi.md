@@ -42,7 +42,7 @@
    Beklenen son satırlar:
    ```
    [OK] win-unpacked is minimal and its bundled CLI runs
-   [H4.8]   tool agent-browser-…  /  chromium-…  /  ffmpeg-…  /  git-…  /  node-…  /  npm-…  /  python-…  /  ripgrep-…  /  uv-…
+   [H4.8]   tool chromium-…  /  ffmpeg-…  /  git-…  /  node-…  /  npm-…  /  python-…  /  ripgrep-…  /  uv-…
    [OK] Minimal Windows 10 Desktop bundle ready
      ZIP / Size / SHA256
    ```

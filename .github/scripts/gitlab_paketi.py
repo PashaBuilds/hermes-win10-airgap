@@ -189,6 +189,28 @@ def lookup_zip_asset(repo: str, tag: str):
     return want, None
 
 
+def published_notes_tag(ndir: str, repo: str) -> str:
+    """Newest curated notes tag whose airgap zip is already published.
+
+    A notes file for a version that is not released yet must not make the
+    handoff check demand that zip's SHA256. The release workflow passes an
+    explicit tag once the zip exists.
+    """
+    tags = sorted(rn.list_note_tags(ndir), key=lambda t: rn.ver(t) or ())
+    chosen = None
+    for tag in tags:
+        _name, sha = lookup_zip_asset(repo, tag)
+        if sha:
+            chosen = tag
+            log(f'published airgap zip for {tag}')
+    if chosen:
+        return chosen
+    if tags:
+        log(f'no published airgap zip; falling back to newest notes tag {tags[-1]}')
+        return tags[-1]
+    raise SystemExit('no release-notes/vX.Y.Z.md files')
+
+
 def lookup_latest_installer(repo: str):
     best = None
     best_ver = None
@@ -393,11 +415,15 @@ def clear_output(out_dir: str) -> None:
 
 def build(a: argparse.Namespace) -> int:
     root = os.path.abspath(a.repo_root or repo_root_from_here())
-    tag = a.tag.strip()
-    if not STABLE.match(tag):
-        raise SystemExit(f'Stable tag expected (vX.Y.Z), got {tag!r}')
+    tag = (a.tag or '').strip()
+    repo = a.repo or os.environ.get('GITHUB_REPOSITORY') or 'PashaBuilds/hermes-win10-airgap'
     ndir = a.notes_dir or rn.default_notes_dir()
     ndir = os.path.abspath(ndir)
+    if tag == 'auto':
+        tag = published_notes_tag(ndir, repo)
+        log(f'auto tag -> {tag}')
+    if not STABLE.match(tag):
+        raise SystemExit(f'Stable tag expected (vX.Y.Z), got {tag!r}')
     out_dir = os.path.abspath(a.out)
     changelog_src = a.changelog or os.path.join(root, 'CHANGELOG.md')
 
@@ -406,8 +432,6 @@ def build(a: argparse.Namespace) -> int:
     zip_sha = parse_sha(a.zip_sha) if a.zip_sha else None
     exe_sha = parse_sha(a.exe_sha) if a.exe_sha else None
     inst_ver = a.installer_version
-    repo = a.repo or os.environ.get('GITHUB_REPOSITORY') or 'PashaBuilds/hermes-win10-airgap'
-
     if a.zip_sha_file:
         zip_sha = sha_from_file(a.zip_sha_file)
     if a.exe_sha_file:

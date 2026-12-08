@@ -1,6 +1,18 @@
 # 6. Upstream kod analizi
 
-Yöntem, [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) kaynağındaki şu noktalara dayanıyor. Satır numaraları **v0.22.4** (`4d04303818b61bf3aa09278af48356315515965b`) içindir. v0.22.2 (`d923a5eb487a17c0a68801bba9ef0f56c81040a8`) ile farklar en altta.
+Yöntem, [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) kaynağındaki şu noktalara dayanıyor. Aşağıdaki satır numaraları **v0.22.4** (`4d04303818b61bf3aa09278af48356315515965b`) içindir. v0.22.2 (`d923a5eb487a17c0a68801bba9ef0f56c81040a8`) ile farklar en altta. v1.0.0 farkı bu bölümün hemen ardındadır.
+
+## v1.0.0 (2026-12-08) — Chromium artık varsayılan pakette yok
+
+Kararlı etiket `v1.0.0` (`2e0157dd930767521e3f9ed1a7f61a7b59a0576d`). Masaüstü claim etiketi `rc.3-v1.0.0`. Electron sürümü v0.23.6 ile aynı (`44.10.2`). Uygulama adı hâlâ `Hermes Agent.exe`. `desktop.py`, `desktop_prepare.py` ve `run-electron-builder.mjs` bu iki etiket arasında birebir aynı.
+
+Kök neden, 4 Aralık 2026 tarihli `e271ab67154cd38736a87f11a427ff435564e272` commit'idir. İletisi: `perf(bundles): leave Chromium out of Windows and Linux bundles; install it on first use`. macOS için daha önce eklenen `_FIRST_USE_ON_MACOS` kümesi `_FIRST_USE_TOOLS = {"chromium"}` oldu ve artık her platformda geçerli. `scripts/bundles/native.py` içindeki `_bundle_package_names()` bu kümedekileri mühürlü payload'a koymaz. Tarayıcı aracı (`browser_exec`) ilk kullanımda `pm.ensure("chromium")` ile Chrome for Testing derlemesini indirir. İndirme `security.allow_lazy_installs` ile kapılıdır. Resmî yükseltme notu bunu açık yazar: Chromium masaüstü paketine girmez, ilk tarayıcı işi yaklaşık 200 MB indirir.
+
+Paket kendisi duruyor. `pm/lock.json` içinde `chromium` sürümü `1254+158.0.8127.88`. `pm/packages.py` `Chromium` sınıfı `win32-x64` için `chrome.exe` bekliyor. Mağaza klasörü `chromium-<playwright revision>` biçimindedir. `hermes_cli/browser_runtime.py` sırayı şöyle çözer: `browser.executable_path`, sonra `pm.installed_package("chromium")`, sonra Docker'a gömülü yol. Kurulu paket payload'un `tools` deposundaysa indirme olmaz.
+
+Airgap worker bu yüzden Chromium'u izin listesinden çıkarmadı. Upstream'in varsayılan kümesinde olmayan bu paketi `OFFLINE_REINCLUDE` ile geri ekler. `tests/check_worker.py` seçimin izin listesiyle birebir örtüşmesini, kapanışın fazla paket çekmemesini ve `_FIRST_USE_TOOLS` kümesinin tam olarak `{chromium}` olmasını ister. Küme kayarsa derleme `REVIEW NEEDED` ile durur.
+
+`native.py` içindeki diğer v1.0.0 farkları MSIX blok hizalaması ve PortableGit kırpmasıdır. Açılmış (`--dir`) Windows 10 paketine yeni bir hedef getirmez. `package.json` içindeki `engines.node` alanı `>=26` değerindedir. Bu eşik v0.23.6'da da vardı. Paketleme, PM'in kilitlediği Node ile çalışır. Factory'nin taşınabilir Node 24 iğnesi yalnızca bootstrap içindir.
 
 ## Paket içeriği ve araç seçimi
 

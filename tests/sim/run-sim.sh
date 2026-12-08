@@ -28,7 +28,7 @@ mapfile -t PS1 < <(find "$REPO/factory" "$REPO/pilots" -name '*.ps1')
 if ps "$REPO/tests/parse.ps1" "${PS1[@]}" >/dev/null; then ok "parse ${#PS1[@]} scripts"; else bad "parse"; ps "$REPO/tests/parse.ps1" "${PS1[@]}"; fi
 
 # ------------------------------------------------------------------ factory -PackageOnly
-echo "== 1. Factory v4.8.1 BuildHermesDesktopWin10.ps1 -PackageOnly"
+echo "== 1. Factory v4.8.2 BuildHermesDesktopWin10.ps1 -PackageOnly"
 F="$REPO/factory/HermesAirgapFactoryAuto_v4"
 TF="$W/factory"; cp -a "$F" "$TF"
 # Linux paths are neither <=24 chars nor drive-letter paths: relax only ShortRoot's two checks.
@@ -40,6 +40,8 @@ mkdir -p "$U/locales" "$A/bin" "$A/venv" "$A/pm-runtime" "$A/hermes-agent"
 for t in python-3.14.7+20260901-win32-x64 uv-0.12.3-win32-x64 node-26.7.0-win32-x64 npm-12.0.2-win32-x64 ffmpeg-9.0.1-win32-x64 \
          ripgrep-15.2.0-win32-x64 git-2.53.0+3-win32-x64 chromium-1208 agent-browser-0.26.0-win32-x64 .fetch-cache; do
   mkdir -p "$A/tools/$t"; head -c 20000 /dev/urandom > "$A/tools/$t/blob.bin"; done
+# v4.8.2 refuses a payload whose Chromium directory has no chrome.exe.
+echo chrome > "$A/tools/chromium-1208/chrome.exe"
 echo '{}' > "$A/manifest.json"; echo '{}' > "$A/tools/facts.json"; echo '{}' > "$A/pm-runtime/pm-runtime.json"; echo '[]' > "$A/enabled-features.json"
 echo '{"commit":"4d04303818b61bf3aa09278af48356315515965b","baseVersion":"0.22.4","updateMechanism":"app-installer"}' > "$A/hermes-agent/install-stamp.json"
 echo x > "$U/locales/tr.pak"; echo license > "$U/LICENSE.electron.txt"

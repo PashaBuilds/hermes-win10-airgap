@@ -7,6 +7,6 @@
 | `sim/run-sim.sh` | Linux + PowerShell 7 + stub exe'lerle uçtan uca simülasyon: factory `-PackageOnly`, installer'ın 10 senaryosu, CLI pilot v1.2, masaüstü delta kiti | `PWSH=/path/to/pwsh tests/sim/run-sim.sh` (zip, unzip, git gerekli) |
 | `sim/stubs/` | `robocopy.exe`, `tar.exe`, `hermes.exe` ve `Hermes Agent.exe` yerine geçen bash script'leri | — |
 
-Son çalıştırma (26.10.2026): `run-sim.sh` **27/27 PASS**. `check_worker.py`, v0.22.2 ve v0.22.4 kaynaklarında **OK** verdi.
+Son çalıştırma (08.12.2026): `run-sim.sh` **27/27 PASS**. `check_worker.py`, Hermes v1.0.0 kaynağında **OK** verdi. Seçim python, uv, node, npm, ffmpeg, ripgrep, git ve chromium. İlk kullanım kümesine fazladan bir ad eklenince kontrol **REVIEW NEEDED** verdi.
 
 **Sınır:** Simülasyon Windows PowerShell 5.1 ve .NET Framework'e özgü davranışları kanıtlayamaz. Ayrıntılar `docs/05-test-ve-dogrulama.md` içinde.
