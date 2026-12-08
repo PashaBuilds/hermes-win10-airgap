@@ -5,6 +5,35 @@
 
 Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.
 
+## Hermes v1.0.0 — 8 Aralık 2026
+
+**Kısaca:** v1.0.0 büyük bir sürümdür. Upstream bu sürüme Olympus adını verdi. v0.23.0'dan bu yana yaklaşık 22.110 commit ve 5.345 birleşmiş değişiklik toplandı. Dosya değişimi yaklaşık 18.380 dosyadır. Upstream, v0.23.1 ile v0.23.6 arasındaki yama sürümlerini bu notlarda tek tek belgeler. Bu depodaki yama paketlerinin kendi Türkçe notları, sürüm açıklamasının önceki sürümler bölümünde durur. Aşağıdaki özet resmî sürüm notlarından ve Chromium kararının commit kaydından yazıldı.
+
+### Öne çıkanlar
+
+- **Masaüstü ve web uygulamasının düzeni yenilendi.** Sol tarafta tek bir gezinme şeridi var. Sohbetler, ajanlar, bağlantılar, yetenekler, kitaplık, rutinler ve ayarlar buradadır. Kenar çubuğu makineye, ajana ve projeye göre gruplanır. Her ajanın bir özet sayfası vardır. Sayfalar bölünmüş görünümde açılır. Bu düzen varsayılandır. Eski düzen Ayarlar altındaki Görünüm bölümünden açılır. Sohbetler ve ayarlar iki düzende de durur.
+- **Bu pakette Chromium hazır gelir.** Upstream, Chromium'u mühürlü masaüstü paketinden çıkardı. İlk tarayıcı işi yaklaşık 200 MB indirir. İndirme, tarayıcı aracı Chromium'u çalıştırmadan önce olur. İnterneti olmayan makine bu indirmeyi yapamaz. Bu airgap paketi aynı sabitlenmiş Chromium derlemesini payload içine geri koyar. `browser_exec` onu diskte bulur ve indirmez. Tarayıcı aracı hâlâ yerel Chromium kullanır. Ayrı bir agent-browser paketi v0.22.6'da kalkmıştı.
+- **Hermes açık kalacak şekilde davranır.** Upstream'in kendi kurulumları yeni kurulumda oturum açılışında arka plan servisini açar. Kanal eklemek için gateway'in tamamını yeniden başlatmak gerekmez. Güncelleme, süren iş bitene kadar bekler. Bu airgap paketinin kurulum betiği açılış görevini ayrıca kurmaz. Başlat menüsü ve masaüstü kısayolu eskisi gibi yazılır.
+- **Önbellek kendi süresini yönetir.** Sohbetin önbelleği, yeniden göndermekten ucuz olduğu sürece sıcak tutulur. Boşta kalan sohbet, önbellek dolmadan sıkıştırılır. Durum çubuğu ve `/usage` kalan süreyi gösterir. Varsayılan ayar `prompt_caching.cache_ttl: auto` değeridir.
+- **Alt ajanlar çökmeden sonra sürdürülebilir.** Yeniden başlatma, çökme veya kullanım limiti kesilen yardımcı ajan kendi sohbetinde ve klasöründe devam eder. `delegation.auto_resume` bunu kendiliğinden yapar. Alt ajanlarda sabit adım tavanı kalktı. Tavanı geri getirmek için `delegation.max_iterations` yazılır.
+- **MCP tek ekrandan yönetilir.** `/mcp` komutu veya `hermes mcp` her sunucuyu, araç anahtarını, yeniden bağlamayı ve oturum açmayı gösterir. Kopan sunucu kendiliğinden yeniden bağlanır. Hiç başlamayan sunucu giderek daha seyrek dener. Google, Microsoft Entra ve monday oturumları bu akışta tamamlanır.
+- **Grup sohbetleri ve gelen kutusu genişledi.** Grup sohbeti gateway üzerinde yürür. Masaüstü kapalıyken de sürer. Başka makinelerdeki botlar aynı odaya oturabilir. Çalışan sohbete bot eklenir veya çıkarılır. Geçmiş silinmez. Masaüstünden kurulan zamanlanmış işlerin sonucu yeni gelen kutusuna düşer. Bitmiş bir sonuca cevap yazmak onu normal sohbete çevirir.
+- **Kurulum tek soru sorar.** `hermes setup` beş ekran yerine modelin nasıl çalışacağını sorar. Ücretsiz model seçilirse hesap ve anahtar istenmez. İstenmeyen bir arka plan servisi kurulmaz.
+- **Yeni modeller seçicidedir.** Gemini 4 Neon, Hydrogen ve Carbon modelleri vardır. GPT-6.2 Astra ve Sol modelleri vardır. Claude Mythos 5.2, hızlı kip ve 1 milyon bağlam ile listelenir.
+- **Eklenti kataloğu yaklaşık üçe katlandı.** Kayıtlı eklenti sayısı 1.051'den 2.918'e çıktı. Doğrulanmış satıcı eklentisi sayısı 9'dan 20'ye çıktı. Resmî mobil bağlayıcı her profile kurulur ve telefon eşlenene kadar boşta bekler.
+- **Kimsenin izlemediği tur kod gönderemez.** Rutin, uyanma veya arka plan işi olarak başlayan tur birleştirme, sürüm yayınlama ve `main` dalına itmeyi reddeder. `/yolo` yalnızca yönetici tarafından ve yalnızca özel sohbette açılır. Bu davranış varsayılan olarak açıktır.
+
+### Küçük düzeltmeler ve iyileştirmeler
+
+- **Komut adları sadeleşti.** `/reload-mcp` ve `/reload-skills` artık `/reload mcp` ve `/reload skills` olarak yazılır. Ayrıntı komutu `/verbose` olarak kaldı. Eski sohbete dönüş `/resume` ile yapılır. `/loop`, `/heartbeat` komutunun yerini aldı. Eski adlar yeni yazımı söyler.
+- **Dosya araçları genişledi.** `read_file` günlüğün sonunu okur ve klasörü listeler. `search_files` aramanın eksiksiz olduğunu söyler. Python düzenlemeleri ty ile, TypeScript düzenlemeleri tsrs ile yaklaşık 20 milisaniyede denetlenir.
+- **Esc Esc sohbeti yerinde tarar.** İkinci Esc son istemi gösterir. Ok tuşları eski istemler arasında gezer. Enter, seçilen istemi kutuya geri koyar. Gönderene kadar silinmez. Bu davranış komut satırında ve terminal arayüzünde vardır.
+- **Webhook imzası değişti.** Yalnızca gövdeyi imzalayan eski `X-Webhook-Signature` başlığı artık 401 döner. Yeni gönderenler `X-Webhook-Signature-V2` ve `X-Webhook-Timestamp` kullanmalıdır. Kod barındırma servisinin kendi imza başlığı ve Linear imza başlığı çalışmaya devam eder.
+- **Bazı kanallar eklentiye taşındı.** Feishu, Lark, Weixin, QQ Bot, DingTalk, WeCom ve Yuanbao çekirdekten çıktı. Bunları kullanan mevcut evler eklentiyi aynı ayarlarla alır. ByteRover ve RetainDB bellek sağlayıcıları da eklentiye taşındı.
+- **Panel sohbetleri gateway'e geçti.** `dashboard.sessions` boşsa panel ve `hermes serve` sohbetleri profilin gateway'inde çalışır. Eski davranış için `dashboard.sessions: legacy` yazılır. İki komut da bunu kullanım dışı diye bildirir.
+- **Güncelleme yarım kalmaz.** Başarısız bir `hermes update` ya tamamen uygulanır ya da tamamen geri alınır. Okunabilir `state.db` dosyasının üzerine yazılmaz.
+- **Resmî masaüstü indirmesi küçüldü.** Upstream paketleri Chromium'u taşımadığı için yaklaşık 200 MB hafifledi. Bu airgap zip'i o indirmeyi intranet tarafına bırakmamak için Chromium'u içinde tutar. Paket boyutu bu yüzden v0.23.6 ile aynı mertebede kalır.
+
 ## Hermes v0.23.6 — 2 Aralık 2026
 
 **Kısaca:** v0.23.6 bir yama sürümü. Upstream, v0.23.5'ten bu yana birleşen yaklaşık 586 PR'ı (2.533 merge olmayan commit, 4.998 dosya) tek bir stabil sürümde topladı. Bu paket resmî sürüm (CLI ve kurulum paketleri), Microsoft Store uygulaması, Docker ve Hermes Cloud için yayımlandı. Upstream bu sürüm için de yalnızca kısa bir açıklama yayımladı ve ayrıntılı resmî notları v0.24.0 ile birlikte vereceğini söylüyor; o notlar v0.23.0'den bu yana her şeyi kapsayacak. Bu yüzden aşağıdaki özet, upstream'in kısa açıklamasına dayanıyor; bazı maddelerin ayrıntısı v0.24.0 notlarında netleşecek.

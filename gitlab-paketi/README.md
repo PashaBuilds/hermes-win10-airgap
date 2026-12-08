@@ -6,16 +6,16 @@ Bu proje, interneti olmayan bir Windows bilgisayara Hermes Agent kurmak için ge
 
 Hermes airgap paketi, masaüstü uygulamasını ve gerekli çalışma ortamını içeren tek bir zip dosyasıdır. Paket internet bağlantısı istemez. Modeller şirket içindeki sunuculardan gelir. Resmî kurulum paketi Windows 10'a kurulamaz çünkü daha yeni bir sistem ister. Bu paket ise Windows 10 üzerinde, MSIX kullanmadan çalışır.
 
-Güncel paket sürümü **v0.23.6** değerini taşır. Kurulum Asistanı sürümü **v1.0.3** değerini taşır.
+Güncel paket sürümü **v1.0.0** değerini taşır. Kurulum Asistanı sürümü **v1.0.3** değerini taşır.
 
 ## Hangi dosyaları indiririm?
 
-Bu projenin Releases sayfasından `hermes-v0.23.6` sürümünü açın ve şu dosyaları indirin.
+Bu projenin Releases sayfasından `hermes-v1.0.0` sürümünü açın ve şu dosyaları indirin.
 
-- `HermesAirgapBundle_v0.23.6_Win10_Desktop.zip` dosyası asıl kurulum paketidir.
+- `HermesAirgapBundle_v1.0.0_Win10_Desktop.zip` dosyası asıl kurulum paketidir.
 - `HermesKurulumAsistani.exe` dosyası pencereli kurulum sihirbazıdır.
 - `SHA256SUMS.txt` dosyası bütünlük özetini tutar.
-- `SURUM-NOTLARI-v0.23.6.md` dosyası birikimli sürüm notlarını içerir.
+- `SURUM-NOTLARI-v1.0.0.md` dosyası birikimli sürüm notlarını içerir.
 
 Büyük dosyaları git geçmişine koymayın. Zip ve exe yalnızca Releases sayfasında durur. Bu repodaki metin dosyaları kurulumu ve geçmişi anlatır.
 
@@ -24,7 +24,7 @@ Büyük dosyaları git geçmişine koymayın. Zip ve exe yalnızca Releases sayf
 İndirdiğiniz zip ve exe dosyasını `SHA256SUMS.txt` içindeki değerlerle karşılaştırın. PowerShell'de şu komutları çalıştırın.
 
 ```powershell
-Get-FileHash .\HermesAirgapBundle_v0.23.6_Win10_Desktop.zip -Algorithm SHA256
+Get-FileHash .\HermesAirgapBundle_v1.0.0_Win10_Desktop.zip -Algorithm SHA256
 Get-FileHash .\HermesKurulumAsistani.exe -Algorithm SHA256
 ```
 
@@ -32,7 +32,7 @@ Beklenen değerler şunlardır.
 
 | Dosya | SHA256 |
 |---|---|
-| `HermesAirgapBundle_v0.23.6_Win10_Desktop.zip` | `853f0ad94409e0a12c5a0715540a00dd564d6f2fe540f4588211ea6e3fa233f7` |
+| `HermesAirgapBundle_v1.0.0_Win10_Desktop.zip` | `9f6d0b1ac4c7ec9cc88d7ce978d8f7213fb0c1cd0b494f94b77a204626f27fe1` |
 | `HermesKurulumAsistani.exe` | `b1e71585577eada5315550899677f2b7492eb1a04f805b9a4115bcf1dc45a6d6` |
 
 Hash değeri `SHA256SUMS.txt` satırıyla birebir örtüşmelidir. Örtüşmezse dosyayı yeniden kopyalayın ve kuruluma geçmeyin. SHA256 değeri yalnızca aktarımın bozulmadığını kanıtlar. Paketin içindeki exe dosyaları yukarı akış imzası olmadan gelir.
@@ -100,7 +100,7 @@ Hermes ev klasörü `%LOCALAPPDATA%\hermes` yolundadır. Kurulum yedeği `%LOCAL
 - `README.md` bu kılavuzu tutar.
 - `CHANGELOG.md` birikimli sürüm geçmişini tutar.
 - `release-notes/` klasörü her sürümün Türkçe notunu tutar.
-- `RELEASE-ACIKLAMASI-v0.23.6.md` dosyası Releases sayfasına yapıştırılacak kısa açıklamayı tutar. Yalnızca bu sürümün öne çıkanları, kurulum özeti ve SHA256 değerleri yer alır.
+- `RELEASE-ACIKLAMASI-v1.0.0.md` dosyası Releases sayfasına yapıştırılacak kısa açıklamayı tutar. Yalnızca bu sürümün öne çıkanları, kurulum özeti ve SHA256 değerleri yer alır.
 - `SHA256SUMS.txt` zip ve exe bütünlük özetini tutar.
 - `.gitignore` zip ve exe dosyalarının yanlışlıkla commit edilmesini önler.
 
