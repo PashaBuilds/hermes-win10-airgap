@@ -5,7 +5,7 @@
 - **Masaüstü ve web uygulamasının düzeni yenilendi.**.
 - **Bu pakette Chromium hazır gelir.**.
 - **Hermes açık kalacak şekilde davranır.**.
-- **Önbellek kendi süresini yönetir.** Sohbetin önbelleği, yeniden göndermekten ucuz olduğu sürece sıcak tutulur. Boşta kalan sohbet, önbellek dolmadan sıkıştırılır. Durum çubuğu ve `/usage` kalan süreyi gösterir. Varsayılan ayar `prompt_caching.cache_ttl: auto` değeridir.
+- **Önbellek kendi süresini yönetir.**.
 - **Alt ajanlar çökmeden sonra sürdürülebilir.**.
 - **MCP tek ekrandan yönetilir.**.
 - **Grup sohbetleri ve gelen kutusu genişledi.**.
