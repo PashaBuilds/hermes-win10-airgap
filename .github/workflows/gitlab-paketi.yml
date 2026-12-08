@@ -49,17 +49,7 @@ jobs:
           python3 .github/scripts/gitlab_paketi.py --self-test
           TAG="${{ github.event.inputs.tag }}"
           if [ -z "$TAG" ]; then
-            TAG=$(python3 -c '
-          import re, pathlib
-          tags = []
-          for p in pathlib.Path("release-notes").glob("v*.md"):
-              m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", p.stem)
-              if m:
-                  tags.append((tuple(int(x) for x in m.groups()), p.stem))
-          if not tags:
-              raise SystemExit("no release-notes/vX.Y.Z.md files")
-          print(max(tags)[1])
-          ')
+            TAG=auto
           fi
           echo "Generating gitlab-paketi for $TAG"
           python3 .github/scripts/gitlab_paketi.py --tag "$TAG" --out "$RUNNER_TEMP/gitlab-paketi"

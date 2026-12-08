@@ -188,7 +188,7 @@ jobs:
           foreach ($k in @('Hermes Agent.exe', 'resources\agent-payload\bin\hermes.exe')) {
             if ((Machine (Join-Path $app $k)) -ne 0x8664) { throw "$k is not a Windows x64 PE" }
           }
-          foreach ($pat in 'python.exe','node.exe','uv.exe','rg.exe','ffmpeg.exe','git.exe') {
+          foreach ($pat in 'python.exe','node.exe','uv.exe','rg.exe','ffmpeg.exe','git.exe','chrome.exe') {
             $hit = Get-ChildItem -LiteralPath (Join-Path $app 'resources\agent-payload\tools') -Recurse -File -Filter $pat | Select-Object -First 1
             if (-not $hit) { throw "Expected Windows tool $pat not found in payload" }
             if ((Machine $hit.FullName) -ne 0x8664) { throw "$pat is not a Windows x64 PE: $($hit.FullName)" }
@@ -254,8 +254,10 @@ jobs:
             --out-changelog (Join-Path $env:GITHUB_WORKSPACE 'CHANGELOG.md')
           exit 0
 
+      # Pull requests and non-main dispatches build and verify only. Publishing from
+      # a PR would tag a commit that is not on main and would make the main run skip.
       - name: Publish GitHub Release
-        if: steps.ver.outputs.skip != 'true'
+        if: steps.ver.outputs.skip != 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         shell: pwsh
         run: |
           $rtag = '${{ steps.ver.outputs.rtag }}'
@@ -278,7 +280,7 @@ jobs:
 
 
       - name: Build gitlab-paketi and attach zip
-        if: steps.ver.outputs.skip != 'true' && github.event_name != 'pull_request'
+        if: steps.ver.outputs.skip != 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           PYTHONUTF8: '1'

@@ -18,12 +18,14 @@ python3 -I tests/check_worker.py hermes-src
 ```
 
 Çıktıda şunları bekle:
-- **Seçim:** `selection (win32-x64)` ve `dependency closure` yalnızca izin listesindeki 9 aracı içermeli.
+- **Seçim:** `selection (win32-x64)` ve `dependency closure` yalnızca izin listesindeki 8 aracı içermeli: python, uv, node, npm, ffmpeg, ripgrep, git, chromium.
+- **Chromium:** v1.0.0'dan beri upstream Chromium'u mühürlü pakete koymaz. İlk tarayıcı kullanımında indirir (`_FIRST_USE_TOOLS`). İnternetsiz makine bu indirmeyi yapamaz. Worker aynı PM paketini pakete geri koyar. Kontrol, ilk kullanım kümesinin tam olarak `{chromium}` olduğunu doğrular. Küme değişirse veya Chromium kilit dosyasından çıkarsa son satır `OK` olmaz.
 - **Sonuç:** son satır `OK` olmalı.
-- **Hata durumu:** `PROBLEM:` satırı görürsen upstream hook'larından biri değişmiş demektir; derlemeden önce worker'ı güncelle.
-- **Yeni paket:** `pm/lock.json`'a yeni bir paket eklendiyse "Excluded" listesinde görünür. Gerekli olup olmadığını değerlendir. Gerekliyse ALLOWLIST'e ekle; bunu iki yerde birden yapman gerekir:
+- **Hata durumu:** `PROBLEM:` satırı görürsen upstream hook'larından biri değişmiş demektir. Derlemeden önce worker'ı güncelle. Kontrolü silme. Yeni beklenen kümeyi yaz ve beklenmeyen kaymayı yine hata say.
+- **Yeni paket:** `pm/lock.json`'a yeni bir paket eklendiyse "Excluded" listesinde görünür. Gerekli olup olmadığını değerlendir. Gerekliyse ALLOWLIST'e ekle. Bunu iki yerde birden yapman gerekir:
   - `helpers/desktop_minimal_worker.py`
   - `BuildHermesDesktopWin10.ps1` içindeki `$ToolAllowlist`
+- **İlk kullanıma alınan araç:** Bir araç `_FIRST_USE_TOOLS` içine taşınırsa kontrol durur. İnternetsiz kurulum o aracı hâlâ kullanacaksa `OFFLINE_REINCLUDE` ve `EXPECTED_FIRST_USE` içine al. Kullanmayacaksa beklenen kümeden çıkar ve gerekçeyi yaz.
 
 ## 3. Factory'nin dayandığı dosyalarda değişiklik var mı?
 

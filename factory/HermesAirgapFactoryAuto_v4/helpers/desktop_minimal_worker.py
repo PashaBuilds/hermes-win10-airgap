@@ -6,9 +6,11 @@ two SELECTIONS, never source files, hashes or verification:
 
 1. Python extras of the bundled agent venv: core + web + mcp (not all extras).
 2. Managed tools staged into the payload: an allowlist instead of every
-   non-internal package in pm/lock.json. Upstream prunes the staged store to
-   this selection (prune_staged_store -> facts.retain) and records facts for
-   exactly these tools, so manifest/facts stay consistent.
+   non-internal package in pm/lock.json. Chromium is not in upstream's default
+   bundle anymore (it is a first-use download). The allowlist still stages it,
+   because an air-gapped machine cannot fetch it later. Upstream prunes the
+   staged store to this selection (prune_staged_store -> facts.retain) and
+   records facts for exactly these tools, so manifest/facts stay consistent.
 
 Excluded on purpose (models are served by company servers; no Internet):
 llamacpp-* (local model serving), cua-driver (computer use), gh (GitHub CLI),
@@ -23,9 +25,24 @@ import sys
 from pathlib import Path
 
 # Keep in sync with BuildHermesDesktopWin10.ps1 ($ToolAllowlist).
-ALLOWLIST = ("python", "uv", "node", "npm", "ffmpeg", "ripgrep", "git", "chromium")  # agent-browser removed upstream in v0.22.6 (browser_exec + Chromium)
+# Tools the upstream desktop bundle is still expected to stage itself.
+BUNDLED = ("python", "uv", "node", "npm", "ffmpeg", "ripgrep", "git")
+# Upstream v1.0.0 (commit e271ab67154c, 2026-12-04, "perf(bundles): leave Chromium
+# out of Windows and Linux bundles") moved Chromium into _FIRST_USE_TOOLS. The
+# browser then downloads PM's pinned Chrome-for-Testing build on first use
+# (browser.launcher._maybe_autoinstall_chromium -> pm.ensure("chromium")).
+# An air-gapped machine cannot do that download, so we stage the same package
+# back into the payload store. browser_runtime.chromium_executable() finds it
+# via pm.installed_package before any download. agent-browser left in v0.22.6;
+# browser_exec drives this Chromium directly.
+OFFLINE_REINCLUDE = ("chromium",)
+ALLOWLIST = BUNDLED + OFFLINE_REINCLUDE
+# First-use names we have reviewed. Any other name is drift: the sealed bundle
+# would silently lose that tool, and this factory must decide whether to ship it.
+EXPECTED_FIRST_USE = frozenset({"chromium"})
 # Never allowed to be dropped: required (optional=False) runtime roots on win32.
 REQUIRED = ("python", "uv", "node", "npm", "ffmpeg", "ripgrep")
+AIRGAP_TARGET = "win32-x64"
 
 
 def install_overrides(expected_venv: Path) -> tuple[list, list]:
@@ -54,17 +71,57 @@ def install_overrides(expected_venv: Path) -> tuple[list, list]:
     tools_used = []
 
     def minimal_bundle_package_names() -> list[str]:
+        if not hasattr(native_module, "_FIRST_USE_TOOLS"):
+            raise RuntimeError(
+                "Upstream no longer exposes _FIRST_USE_TOOLS; the Chromium first-use hook moved"
+            )
+        first_use = frozenset(native_module._FIRST_USE_TOOLS)
+        if first_use != EXPECTED_FIRST_USE:
+            raise RuntimeError(
+                "Upstream first-use set is "
+                f"{sorted(first_use)}; factory reviewed {sorted(EXPECTED_FIRST_USE)}. "
+                "Review the allowlist before building"
+            )
         full = list(original_names())
-        missing = [n for n in ALLOWLIST if n not in full]
+        missing = [n for n in BUNDLED if n not in full]
         if missing:
-            raise RuntimeError(f"Upstream bundle set no longer offers {missing}; review the factory allowlist")
+            raise RuntimeError(
+                f"Upstream bundle set no longer offers {missing}; review the factory allowlist"
+            )
+        from pm.install import _lockfile
+        from pm.registry import get_package
+
+        lock_names = set(_lockfile().names())
         chosen = [n for n in full if n in ALLOWLIST]
+        for name in OFFLINE_REINCLUDE:
+            if name in chosen:
+                # Still in the upstream bundle (first-use list and bundle diverged).
+                continue
+            if name not in lock_names:
+                raise RuntimeError(
+                    f"Offline tool {name} is no longer a PM package; the airgap bundle cannot vendor it"
+                )
+            reason = get_package(name).missing_reason(AIRGAP_TARGET)
+            if reason is not None:
+                raise RuntimeError(
+                    f"Offline tool {name} has no {AIRGAP_TARGET} build ({reason})"
+                )
+            chosen.append(name)
         for name in REQUIRED:
             if name not in chosen:
                 raise RuntimeError(f"Required runtime tool {name} would be dropped")
+        unknown = [n for n in chosen if n not in ALLOWLIST]
+        if unknown:
+            raise RuntimeError(f"Selection escaped the allowlist: {unknown}")
         dropped = [n for n in full if n not in ALLOWLIST]
         print(f"[H4.8] Desktop payload tools : {', '.join(chosen)}", flush=True)
         print(f"[H4.8] Excluded (not needed) : {', '.join(dropped) or '-'}", flush=True)
+        print(
+            "[H4.8] Offline reinclude     : "
+            + (", ".join(n for n in OFFLINE_REINCLUDE if n in chosen) or "-")
+            + " (upstream first-use; staged so the browser does not download)",
+            flush=True,
+        )
         tools_used.append(chosen)
         return chosen
 

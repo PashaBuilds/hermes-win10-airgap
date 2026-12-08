@@ -1,4 +1,4 @@
-﻿# HermesAirgapFactoryAuto v4.8 - MINIMAL Windows 10 Desktop bundle (Internet PC side)
+﻿# HermesAirgapFactoryAuto v4.8.2 - MINIMAL Windows 10 Desktop bundle (Internet PC side)
 #
 # Output: C:\H4\output\HermesAirgapBundle_<tag>_Win10_Desktop.zip  (~0.9 GB expected)
 #   app\                      unpacked Electron Desktop ("Hermes Agent.exe", no MSIX)
@@ -28,7 +28,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$FactoryVersion = '4.8.1'
+$FactoryVersion = '4.8.2'
 $ExeName = 'Hermes Agent.exe'
 # Keep in sync with helpers\desktop_minimal_worker.py (ALLOWLIST).
 $ToolAllowlist = @('python', 'uv', 'node', 'npm', 'ffmpeg', 'ripgrep', 'git', 'chromium')
@@ -163,6 +163,10 @@ function Assert-MinimalApp([string]$unpacked, [string]$root, [string]$tag) {
         if ($want -eq 'uv' -or $want -eq 'python') { continue }
         Require (@($toolDirs | Where-Object { $_.Name.StartsWith($want + '-', [StringComparison]::OrdinalIgnoreCase) }).Count -ge 1) "Expected tool missing from payload: $want"
     }
+    # Upstream v1.0.0 downloads Chromium on first browser use. The airgap payload
+    # must already contain chrome.exe or the intranet machine has no browser.
+    $chrome = @(Get-ChildItem -LiteralPath (Join-Path $agent 'tools') -Recurse -File -Filter 'chrome.exe' -ErrorAction SilentlyContinue)
+    Require ($chrome.Count -ge 1) 'Bundled Chromium chrome.exe is missing. Offline browser use would have to download it.'
     $saved = @{ H = $env:HERMES_HOME; P = $env:PYTHONPATH; PH = $env:PYTHONHOME }
     try {
         $env:HERMES_HOME = Join-Path $root 'test-home-desktop'; Mk $env:HERMES_HOME
