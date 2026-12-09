@@ -6,7 +6,7 @@ Bu proje, interneti olmayan bir Windows bilgisayara Hermes Agent kurmak için ge
 
 Hermes airgap paketi, masaüstü uygulamasını ve gerekli çalışma ortamını içeren tek bir zip dosyasıdır. Paket internet bağlantısı istemez. Modeller şirket içindeki sunuculardan gelir. Resmî kurulum paketi Windows 10'a kurulamaz çünkü daha yeni bir sistem ister. Bu paket ise Windows 10 üzerinde, MSIX kullanmadan çalışır.
 
-Güncel paket sürümü **v1.0.0** değerini taşır. Kurulum Asistanı sürümü **v1.0.3** değerini taşır.
+Güncel paket sürümü **v1.0.0** değerini taşır. Kurulum Asistanı sürümü **v1.0.4** değerini taşır.
 
 ## Hangi dosyaları indiririm?
 
@@ -33,7 +33,7 @@ Beklenen değerler şunlardır.
 | Dosya | SHA256 |
 |---|---|
 | `HermesAirgapBundle_v1.0.0_Win10_Desktop.zip` | `9f6d0b1ac4c7ec9cc88d7ce978d8f7213fb0c1cd0b494f94b77a204626f27fe1` |
-| `HermesKurulumAsistani.exe` | `b1e71585577eada5315550899677f2b7492eb1a04f805b9a4115bcf1dc45a6d6` |
+| `HermesKurulumAsistani.exe` | `2fff199993ee316e8c46985ca6dcfcee6295a6887cbb004a1ca2c03c5a48f14f` |
 
 Hash değeri `SHA256SUMS.txt` satırıyla birebir örtüşmelidir. Örtüşmezse dosyayı yeniden kopyalayın ve kuruluma geçmeyin. SHA256 değeri yalnızca aktarımın bozulmadığını kanıtlar. Paketin içindeki exe dosyaları yukarı akış imzası olmadan gelir.
 
