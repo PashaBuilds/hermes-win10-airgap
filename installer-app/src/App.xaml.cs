@@ -25,9 +25,14 @@ namespace HermesKurulum
             };
             bool preview = e.Args != null && Array.Exists(e.Args, a =>
                 string.Equals(a, "--onizle-acik-hermes", StringComparison.OrdinalIgnoreCase));
-            if (preview) StartupUri = null;
             base.OnStartup(e);
-            if (!preview) return;
+            if (!preview)
+            {
+                var window = new MainWindow();
+                MainWindow = window;
+                window.Show();
+                return;
+            }
             var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "hermes");
             var sample = new List<RunningHermesProcess>();
             string py = Path.Combine(root, "app", "resources", "agent-payload", "tools", "python", "python.exe");
