@@ -61,6 +61,7 @@ jobs:
           if ($preview.HasExited) { throw "dialog preview exited early with code $($preview.ExitCode)" }
           try { Save-Screen "$PWD/installer-app/dist/smoke-acik-hermes.png" } catch { Write-Warning "dialog screenshot failed: $_" }
           "dialog title: '$($preview.MainWindowTitle)'"
+          if ($preview.MainWindowTitle -ne 'Hermes şu an açık') { throw "open-Hermes dialog did not appear (title '$($preview.MainWindowTitle)')" }
           if (-not $preview.HasExited) { Stop-Process -Id $preview.Id -Force }
           $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 12

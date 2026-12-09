@@ -50,10 +50,8 @@
 
         <DockPanel Grid.Row="5" Margin="0,4,0,0" LastChildFill="False">
             <Button x:Name="CopyButton" Content="Komutu kopyala" Click="Copy_Click"
-                    MinWidth="180" MinHeight="38" Padding="16,8" FontSize="13.5" FontWeight="SemiBold"
-                    Foreground="#0F172A" Background="#FFFFFF" BorderBrush="#2563EB" BorderThickness="1.5"
                     HorizontalAlignment="Left" VerticalAlignment="Center"
-                    Style="{StaticResource Secondary}"/>
+                    Style="{StaticResource CopyBtn}"/>
             <TextBlock x:Name="CopiedText" Text="Kopyalandı" Foreground="{StaticResource Good}"
                        FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed"/>
         </DockPanel>

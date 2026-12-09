@@ -30,12 +30,19 @@ namespace HermesKurulum
             for (int i = 1; i <= 50; i++) sample.Add(new RunningHermesProcess("python", 30000 + i, py));
             sample.Add(new RunningHermesProcess("bash", 40001, bash));
             sample.Add(new RunningHermesProcess("bash", 40002, bash));
-            var dlg = new RunningHermesDialog(sample, root)
+            try
             {
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                ShowInTaskbar = true
-            };
-            dlg.ShowDialog();
+                var dlg = new RunningHermesDialog(sample, root)
+                {
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                    ShowInTaskbar = true
+                };
+                dlg.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.ToString(), "Hermes önizleme hatası", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             Shutdown();
         }
     }
