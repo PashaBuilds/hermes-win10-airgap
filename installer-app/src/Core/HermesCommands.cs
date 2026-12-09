@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -70,7 +69,19 @@ namespace HermesKurulum.Core
             Process.Start(psi);
         }
 
-        /// <summary>Hermes processes started from %LOCALAPPDATA%\hermes (the installer refuses to run while any exist).</summary>
+        /// <summary>True when <paramref name="executablePath"/> is the Hermes install folder or a file inside it.
+        /// A sibling folder such as <c>hermes2</c> does not match. <c>\\?\</c> long-path prefixes are ignored.</summary>
+        public static bool IsUnderHermesInstall(string executablePath, string homeDir)
+        {
+            if (string.IsNullOrWhiteSpace(executablePath) || string.IsNullOrWhiteSpace(homeDir)) return false;
+            var path = executablePath;
+            if (path.StartsWith(@"\\?\", StringComparison.Ordinal)) path = path.Substring(4);
+            var root = homeDir.TrimEnd('\\') + "\\";
+            return path.StartsWith(root, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Hermes processes whose executable lives under %LOCALAPPDATA%\hermes.
+        /// Other python.exe or bash.exe processes on the machine are not included.</summary>
         public static List<RunningHermesProcess> ListRunningHermes(HermesPaths paths)
         {
             var list = new List<RunningHermesProcess>();
@@ -79,8 +90,8 @@ namespace HermesKurulum.Core
                 try
                 {
                     var f = p.MainModule?.FileName;
-                    if (f != null && f.StartsWith(paths.HomeDir + "\\", StringComparison.OrdinalIgnoreCase))
-                        list.Add(new RunningHermesProcess(p.ProcessName, p.Id));
+                    if (IsUnderHermesInstall(f, paths.HomeDir))
+                        list.Add(new RunningHermesProcess(p.ProcessName, p.Id, f));
                 }
                 catch { }
                 finally { p.Dispose(); }
@@ -95,12 +106,11 @@ namespace HermesKurulum.Core
         }
 
         /// <summary>
-        /// Copy-pasteable PowerShell that stops only the detected Hermes processes.
-        /// PIDs are filtered again by process name so a reused PID for an unrelated process is left alone.
-        /// Long ID or name lists wrap with PowerShell backtick continuations (<paramref name="wrapAt"/> columns).
-        /// Returns an empty string when there is nothing to stop.
+        /// One PowerShell statement that stops only processes whose executable is under <paramref name="installRoot"/>.
+        /// The text is a single line so a paste cannot break a backtick continuation. The text box may wrap it visually.
+        /// Returns an empty string when there is nothing to stop or the install folder is missing.
         /// </summary>
-        public static string BuildStopProcessCommand(IEnumerable<RunningHermesProcess> processes, int wrapAt = 200)
+        public static string BuildStopProcessCommand(IEnumerable<RunningHermesProcess> processes, string installRoot)
         {
             var list = new List<RunningHermesProcess>();
             var seenIds = new HashSet<int>();
@@ -113,46 +123,17 @@ namespace HermesKurulum.Core
                     list.Add(p);
                 }
             }
-            if (list.Count == 0) return "";
+            if (list.Count == 0 || string.IsNullOrWhiteSpace(installRoot)) return "";
 
-            var ids = list.Select(p => p.Id.ToString()).ToList();
-            var names = new List<string>();
-            var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var p in list)
-            {
-                if (seenNames.Add(p.ProcessName)) names.Add(PsSingleQuote(p.ProcessName));
-            }
-
-            string idCsv = string.Join(",", ids);
-            string nameCsv = string.Join(",", names);
-            string oneLine = "Get-Process -Id " + idCsv + " -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in " + nameCsv + " } | Stop-Process -Force";
-            if (wrapAt <= 0 || oneLine.Length <= wrapAt) return oneLine;
-
-            string idPart = JoinWrapped("Get-Process -Id ", ids, ",", wrapAt);
-            string namePart = JoinWrapped("Where-Object { $_.ProcessName -in ", names, ",", wrapAt);
-            return idPart + " -ErrorAction SilentlyContinue |`\n    " + namePart + " } |`\n    Stop-Process -Force";
+            var root = installRoot.Trim().TrimEnd('\\') + "\\";
+            string idList = string.Join(",", list.Select(p => p.Id.ToString()));
+            return "$root = " + PsSingleQuote(root) + "; $ids = @(" + idList + "); "
+                + "Get-Process -Id $ids -ErrorAction SilentlyContinue | "
+                + "Where-Object { try { $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) } catch { $false } } | "
+                + "Stop-Process -Force";
         }
 
         static string PsSingleQuote(string s) => "'" + (s ?? "").Replace("'", "''") + "'";
-
-        static string JoinWrapped(string prefix, IReadOnlyList<string> items, string separator, int wrapAt, string indent = "    ")
-        {
-            if (items == null || items.Count == 0) return prefix ?? "";
-            var sb = new StringBuilder(prefix ?? "");
-            int lineLen = sb.Length;
-            for (int i = 0; i < items.Count; i++)
-            {
-                string token = items[i] + (i < items.Count - 1 ? separator : "");
-                if (i > 0 && wrapAt > 0 && lineLen + token.Length > wrapAt)
-                {
-                    sb.Append("`\n").Append(indent);
-                    lineLen = indent.Length;
-                }
-                sb.Append(token);
-                lineLen += token.Length;
-            }
-            return sb.ToString();
-        }
     }
 
     /// <summary>A Hermes-related process the installer found under the Hermes home directory.</summary>
@@ -160,11 +141,13 @@ namespace HermesKurulum.Core
     {
         public string ProcessName { get; }
         public int Id { get; }
+        public string Path { get; }
 
-        public RunningHermesProcess(string processName, int id)
+        public RunningHermesProcess(string processName, int id, string path = null)
         {
             ProcessName = processName ?? "";
             Id = id;
+            Path = path ?? "";
         }
 
         public override string ToString() => ProcessName + " [" + Id + "]";

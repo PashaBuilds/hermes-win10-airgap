@@ -271,11 +271,11 @@ namespace HermesKurulum
             var running = HermesCommands.ListRunningHermes(_paths);
             while (running.Count > 0)
             {
-                var cmd = HermesCommands.BuildStopProcessCommand(running);
+                var cmd = HermesCommands.BuildStopProcessCommand(running, _paths.HomeDir);
                 _log.Warn("Hermes hâlâ açık: " + string.Join(", ", running));
                 if (!string.IsNullOrEmpty(cmd))
                     _log.Info("Süreçleri kapatmak için PowerShell komutu: " + FlattenCommandForLog(cmd));
-                var dlg = new RunningHermesDialog(running) { Owner = this, Icon = Icon };
+                var dlg = new RunningHermesDialog(running, _paths.HomeDir) { Owner = this, Icon = Icon };
                 if (dlg.ShowDialog() != true) return false;
                 running = HermesCommands.ListRunningHermes(_paths);
             }

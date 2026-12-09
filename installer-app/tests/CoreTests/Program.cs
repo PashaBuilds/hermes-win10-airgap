@@ -140,50 +140,59 @@ static class Program
     static void StopProcessCommandTests()
     {
         Console.WriteLine("== stop-process PowerShell command");
-        Check("empty list yields empty command", HermesCommands.BuildStopProcessCommand(new RunningHermesProcess[0]) == "");
-        Check("null list yields empty command", HermesCommands.BuildStopProcessCommand(null) == "");
+        const string root = @"C:\Users\ada\AppData\Local\hermes";
+        Check("empty list yields empty command", HermesCommands.BuildStopProcessCommand(new RunningHermesProcess[0], root) == "");
+        Check("null list yields empty command", HermesCommands.BuildStopProcessCommand(null, root) == "");
+        Check("missing install root yields empty command", HermesCommands.BuildStopProcessCommand(new[] {
+            new RunningHermesProcess("python", 15480)
+        }, "  ") == "");
         Check("invalid entries skipped", HermesCommands.BuildStopProcessCommand(new[] {
             new RunningHermesProcess("", 10), new RunningHermesProcess("python", 0), null
-        }) == "");
+        }, root) == "");
 
-        var one = HermesCommands.BuildStopProcessCommand(new[] { new RunningHermesProcess("python", 15480) });
-        Check("single process matches expected command",
-            one == "Get-Process -Id 15480 -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in 'python' } | Stop-Process -Force", one);
+        var one = HermesCommands.BuildStopProcessCommand(new[] { new RunningHermesProcess("python", 15480) }, root);
+        Check("single process is one line with id array and path filter",
+            one == "$root = 'C:\\Users\\ada\\AppData\\Local\\hermes\\'; $ids = @(15480); Get-Process -Id $ids -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) } catch { $false } } | Stop-Process -Force",
+            one);
+        Check("single process has no backtick or newline", !one.Contains("`") && !one.Contains("\n") && !one.Contains("\r"), one);
 
         var many = HermesCommands.BuildStopProcessCommand(new[] {
             new RunningHermesProcess("python", 15480),
             new RunningHermesProcess("python", 8220),
             new RunningHermesProcess("bash", 23660)
-        });
-        var expectedMany = "Get-Process -Id 15480,8220,23660 -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in 'python','bash' } | Stop-Process -Force";
-        Check("several processes: ids in order, unique names", many == expectedMany, many);
+        }, root);
+        Check("several processes keep id order", many.Contains("$ids = @(15480,8220,23660)"), many);
+        Check("command does not filter by process name", !many.Contains("ProcessName"), many);
         Check("display format python [15480]", new RunningHermesProcess("python", 15480).ToString() == "python [15480]");
 
         var dup = HermesCommands.BuildStopProcessCommand(new[] {
             new RunningHermesProcess("python", 11),
             new RunningHermesProcess("python", 11),
             new RunningHermesProcess("Python", 12)
-        });
-        Check("duplicate PID dropped once; name case kept from first",
-            dup == "Get-Process -Id 11,12 -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in 'python' } | Stop-Process -Force", dup);
+        }, root);
+        Check("duplicate PID dropped once", dup.Contains("$ids = @(11,12)") && !dup.Contains("11,11"), dup);
 
-        var quoted = HermesCommands.BuildStopProcessCommand(new[] { new RunningHermesProcess("o'reilly", 9) });
-        Check("process name apostrophe doubled for PowerShell",
-            quoted.Contains("$_.ProcessName -in 'o''reilly'"), quoted);
+        var quoted = HermesCommands.BuildStopProcessCommand(new[] { new RunningHermesProcess("python", 9) }, @"C:\O'Brien\hermes");
+        Check("install path apostrophe doubled for PowerShell", quoted.Contains("$root = 'C:\\O''Brien\\hermes\\'"), quoted);
 
-        const int n = 40;
+        const int n = 50;
         var longList = Enumerable.Range(1, n).Select(i => new RunningHermesProcess(i % 2 == 0 ? "python" : "bash", 10000 + i)).ToList();
-        var wrapped = HermesCommands.BuildStopProcessCommand(longList, 88);
-        Check("long list is wrapped with backtick continuations", wrapped.Contains("`") && wrapped.Contains("\n"), wrapped.Length.ToString());
-        Check("wrapped command still contains every PID", Enumerable.Range(1, n).All(i => wrapped.Contains((10000 + i).ToString())), wrapped);
-        Check("wrapped command names stay filtered to detected processes",
-            wrapped.Contains("'python'") && wrapped.Contains("'bash'") && !wrapped.Contains("'notepad'"));
-        var flat = wrapped.Replace("`\r\n", " ").Replace("`\n", " ").Replace("\r\n", " ").Replace("\n", " ").Replace("`", "");
-        while (flat.Contains("  ")) flat = flat.Replace("  ", " ");
-        flat = flat.Replace(", ", ",");
-        var unwrapped = HermesCommands.BuildStopProcessCommand(longList, 0);
-        Check("unwrap of wrapped command matches no-wrap form", flat.Trim() == unwrapped, "flat=[" + flat + "] vs [" + unwrapped + "]");
-        Check("no-wrap long list is a single line", !unwrapped.Contains("\n") && unwrapped.StartsWith("Get-Process -Id ") && unwrapped.EndsWith(" | Stop-Process -Force"));
+        var longCmd = HermesCommands.BuildStopProcessCommand(longList, root);
+        Check("long list stays one line", !longCmd.Contains("`") && !longCmd.Contains("\n") && !longCmd.Contains("\r"), longCmd.Length.ToString());
+        Check("long list still contains every PID", Enumerable.Range(1, n).All(i => longCmd.Contains((10000 + i).ToString())), longCmd);
+        Check("path filter cannot match a sibling folder name",
+            longCmd.Contains("StartsWith($root") && longCmd.Contains(@"hermes\'"), longCmd);
+
+        var home = @"C:\Users\ada\AppData\Local\hermes";
+        Check("payload python is under the install", HermesCommands.IsUnderHermesInstall(
+            home + @"\app\resources\agent-payload\tools\python\python.exe", home));
+        Check("long-path prefix still counts", HermesCommands.IsUnderHermesInstall(
+            @"\\?\" + home + @"\app\Hermes Agent.exe", home));
+        Check("sibling hermes2 folder is not the install", !HermesCommands.IsUnderHermesInstall(
+            @"C:\Users\ada\AppData\Local\hermes2\python.exe", home));
+        Check("unrelated system python is not the install", !HermesCommands.IsUnderHermesInstall(
+            @"C:\Python311\python.exe", home));
+        Check("empty path is not the install", !HermesCommands.IsUnderHermesInstall(null, home) && !HermesCommands.IsUnderHermesInstall(@"C:\x", null));
     }
 
 

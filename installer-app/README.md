@@ -18,7 +18,7 @@ Kayıt dosyası: `%LOCALAPPDATA%\HermesKurulumAsistani\logs\kurulum_<tarih>.log`
 
 **Komut satırından ön seçim (isteğe bağlı):** `HermesKurulumAsistani.exe --paket <zip|klasör> --sertifika <.crt> --klasor <açılacak yer>`. Örneğin BT ekibi hazır bir kısayol dağıtabilir. Exe ile aynı klasörde (ya da İndirilenler'de) bir `HermesAirgapBundle_*_Win10_Desktop.zip` varsa zaten kendiliğinden seçilir.
 
-**Hermes açıkken:** Kuruluma geçmeden önce asistan, `%LOCALAPPDATA%\hermes` altından çalışan süreçleri (masaüstü penceresi ve `hermes` komut satırları) tespit ederse bir uyarı penceresi açar. Pencerede açık süreçler ve bunları kapatmak için kopyalanabilir bir PowerShell komutu bulunur. **Komutu kopyala** ile panoya alınır. Komut yalnızca listedeki PID'leri ve asistanın gördüğü süreç adlarını hedefler. Süreçler kapatıldıktan sonra Tamam yeniden kontrol eder; İptal kurulumu durdurur.
+**Hermes açıkken:** Kuruluma geçmeden önce asistan, yürütülebilir dosyası `%LOCALAPPDATA%\hermes` altında olan süreçleri tespit ederse bir uyarı penceresi açar. Makinedeki diğer `python` veya `bash` süreçleri listeye girmez. Pencerede süreç sayısı, kaydırılabilir liste ve kopyalanabilir bir PowerShell komutu bulunur. **Komutu kopyala** komutu panoya alır ve kısa süre **Kopyalandı** yazar. Komut tek satırdır. Yalnızca bu klasörün altındaki yolları kapatır. Süreçler kapatıldıktan sonra Tamam yeniden kontrol eder. İptal kurulumu durdurur.
 
 **Atla kutusuna dikkat:** "Kurulum / güncellemeyi atla" işaretliyken Hermes güncellenmez. Paket daha yeniyse asistan önce onay sorar. Özet sayfasında turuncu "Güncelleme atlandı" yazısı ve **Geri dön ve güncellemeyi yap** düğmesi görünür. Kurulum adımı 0 ile bitip sürüm değişmediyse bu durum hata olarak gösterilir.
 

@@ -257,6 +257,12 @@ Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. 
 <!-- factory-changelog:start -->
 ## Factory ve kurulum asistanı
 
+## Kurulum Asistanı v1.0.4 — 2026-12-09
+- **Kopyala düğmesi:** "Hermes şu an açık" penceresindeki kopyala düğmesi artık okunur. Yazısı "Komutu kopyala"dır. Tıklanınca kısa süre "Kopyalandı" yazar. Düğme listenin altında kesilmez.
+- **Tamam düğmesi:** Mavi düğmenin yazısı beyazdır. İptal ile aynı boydadır.
+- **Komut:** Kopyalanan PowerShell tek satırdır. Süreç numaraları `$ids` dizisindedir. Satır kaydıran ters tırnak yoktur.
+- **Kapsam:** Liste ve komut yalnızca `%LOCALAPPDATA%\hermes` altındaki programları hedefler. Makinedeki diğer Python süreçleri kapanmaz. Çok sayıda süreç kaydırılabilir listede ve bir sayaçla gösterilir.
+
 ## Kurulum Asistanı v1.0.3 — 2026-12-04
 - **Açık süreç uyarısı:** Hermes açıkken çıkan pencerede, tespit edilen süreçleri kapatan kopyalanabilir bir PowerShell komutu gösteriliyor. Komut salt okunur, eşit aralıklı bir metin kutusunda duruyor; **Komutu kopyala** düğmesi panoya kopyalıyor ve kısa bir "Kopyalandı" bildirimi veriyor.
 - **Güvenlik:** Komut `Get-Process -Id ...` ile yalnızca listedeki PID'leri alıyor ve `ProcessName` süzgeciyle yalnızca asistanın gördüğü süreç adlarını (ör. `python`, `bash`) hedefliyor. Böylece PID yeniden kullanılırsa alakasız bir süreç kapatılmıyor. Asistan süreçleri kendisi kapatmıyor; komutu kullanıcı PowerShell'de çalıştırıyor.

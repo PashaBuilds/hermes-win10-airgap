@@ -47,6 +47,25 @@ jobs:
         shell: pwsh
         run: |
           $exe = Resolve-Path installer-app/dist/HermesKurulumAsistani.exe
+          $preview = Start-Process -FilePath $exe -ArgumentList '--onizle-acik-hermes' -PassThru
+          Start-Sleep -Seconds 6
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Save-Screen([string]$path) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save($path)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          if ($preview.HasExited) { throw "dialog preview exited early with code $($preview.ExitCode)" }
+          try { Save-Screen "$PWD/installer-app/dist/smoke-acik-hermes.png" } catch { Write-Warning "dialog screenshot failed: $_" }
+          "dialog title: '$($preview.MainWindowTitle)'"
+          if ($preview.MainWindowTitle -ne 'Hermes şu an açık') {
+            if (Test-Path .\hermes-unhandled.txt) { Get-Content .\hermes-unhandled.txt -Raw | Write-Host }
+            throw "open-Hermes dialog did not appear (title '$($preview.MainWindowTitle)')"
+          }
+          if (-not $preview.HasExited) { Stop-Process -Id $preview.Id -Force }
           $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 12
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -60,6 +79,7 @@ jobs:
           "window title: '$($p.MainWindowTitle)'"
           Stop-Process -Id $p.Id -Force
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: HermesKurulumAsistani
           path: installer-app/dist/
