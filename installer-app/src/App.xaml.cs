@@ -13,6 +13,11 @@ namespace HermesKurulum
         {
             DispatcherUnhandledException += (s, a) =>
             {
+                try
+                {
+                    File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "hermes-unhandled.txt"), a.Exception.ToString());
+                }
+                catch { }
                 MessageBox.Show("Beklenmeyen hata: " + a.Exception.Message + "\n\nAyrıntılar kayıt dosyasında.", "Hermes Kurulum Asistanı",
                                 MessageBoxButton.OK, MessageBoxImage.Error);
                 (MainWindow as MainWindow)?.LogUnhandled(a.Exception);

@@ -19,7 +19,8 @@
         <SolidColorBrush x:Key="WarnSoft" Color="#FFFBEB"/>
 
         <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <!-- Foreground is not set here. An implicit setter would override Button.Foreground,
+                 so Tamam would draw dark text on blue and a copied label could disappear. -->
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style x:Key="H1" TargetType="TextBlock">
@@ -92,15 +93,7 @@
                         <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True">
-                                <ContentPresenter.Resources>
-                                    <!-- The app-wide TextBlock style forces dark ink. A local style lets Tamam stay white on blue. -->
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}, FallbackValue=#0F172A}"/>
-                                        <Setter Property="TextWrapping" Value="NoWrap"/>
-                                    </Style>
-                                </ContentPresenter.Resources>
-                            </ContentPresenter>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">

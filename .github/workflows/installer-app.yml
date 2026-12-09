@@ -61,7 +61,10 @@ jobs:
           if ($preview.HasExited) { throw "dialog preview exited early with code $($preview.ExitCode)" }
           try { Save-Screen "$PWD/installer-app/dist/smoke-acik-hermes.png" } catch { Write-Warning "dialog screenshot failed: $_" }
           "dialog title: '$($preview.MainWindowTitle)'"
-          if ($preview.MainWindowTitle -ne 'Hermes şu an açık') { throw "open-Hermes dialog did not appear (title '$($preview.MainWindowTitle)')" }
+          if ($preview.MainWindowTitle -ne 'Hermes şu an açık') {
+            if (Test-Path .\hermes-unhandled.txt) { Get-Content .\hermes-unhandled.txt -Raw | Write-Host }
+            throw "open-Hermes dialog did not appear (title '$($preview.MainWindowTitle)')"
+          }
           if (-not $preview.HasExited) { Stop-Process -Id $preview.Id -Force }
           $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 12
@@ -76,9 +79,12 @@ jobs:
           "window title: '$($p.MainWindowTitle)'"
           Stop-Process -Id $p.Id -Force
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: HermesKurulumAsistani
-          path: installer-app/dist/
+          path: |
+            installer-app/dist/
+            hermes-unhandled.txt
       - name: Attach to release
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != ''
         shell: pwsh
