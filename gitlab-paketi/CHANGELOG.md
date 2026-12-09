@@ -16,11 +16,9 @@ Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. 
 - **Hermes açık kalacak şekilde davranır.** Upstream'in kendi kurulumları yeni kurulumda oturum açılışında arka plan servisini açar. Kanal eklemek için gateway'in tamamını yeniden başlatmak gerekmez. Güncelleme, süren iş bitene kadar bekler. Bu airgap paketinin kurulum betiği açılış görevini ayrıca kurmaz. Başlat menüsü ve masaüstü kısayolu eskisi gibi yazılır.
 - **Önbellek kendi süresini yönetir.** Sohbetin önbelleği, yeniden göndermekten ucuz olduğu sürece sıcak tutulur. Boşta kalan sohbet, önbellek dolmadan sıkıştırılır. Durum çubuğu ve `/usage` kalan süreyi gösterir. Varsayılan ayar `prompt_caching.cache_ttl: auto` değeridir. Upstream, istem önbelleği iyileştirmeleriyle API harcamasının yaklaşık yüzde 15 azaldığını bildiriyor. Şirket içindeki tasarruf, iç model sunucusunun istem önbelleğini destekleyip desteklemediğine bağlıdır.
 - **Alt ajanlar çökmeden sonra sürdürülebilir.** Yeniden başlatma, çökme veya kullanım limiti kesilen yardımcı ajan kendi sohbetinde ve klasöründe devam eder. `delegation.auto_resume` bunu kendiliğinden yapar. Alt ajanlarda sabit adım tavanı kalktı. Tavanı geri getirmek için `delegation.max_iterations` yazılır.
-- **MCP tek ekrandan yönetilir.** `/mcp` komutu veya `hermes mcp` her sunucuyu, araç anahtarını, yeniden bağlamayı ve oturum açmayı gösterir. Kopan sunucu kendiliğinden yeniden bağlanır. Hiç başlamayan sunucu giderek daha seyrek dener. Google, Microsoft Entra ve monday oturumları bu akışta tamamlanır.
+- **MCP tek ekrandan yönetilir.** `/mcp` komutu veya `hermes mcp` her sunucuyu, araç anahtarını, yeniden bağlamayı ve oturum açmayı gösterir. Kopan sunucu kendiliğinden yeniden bağlanır. Hiç başlamayan sunucu giderek daha seyrek dener.
 - **Grup sohbetleri ve gelen kutusu genişledi.** Grup sohbeti gateway üzerinde yürür. Masaüstü kapalıyken de sürer. Başka makinelerdeki botlar aynı odaya oturabilir. Çalışan sohbete bot eklenir veya çıkarılır. Geçmiş silinmez. Masaüstünden kurulan zamanlanmış işlerin sonucu yeni gelen kutusuna düşer. Bitmiş bir sonuca cevap yazmak onu normal sohbete çevirir.
-- **Kurulum tek soru sorar.** `hermes setup` beş ekran yerine modelin nasıl çalışacağını sorar. Ücretsiz model seçilirse hesap ve anahtar istenmez. İstenmeyen bir arka plan servisi kurulmaz.
-- **Yeni modeller seçicidedir.** Gemini 4 Neon, Hydrogen ve Carbon modelleri vardır. GPT-6.2 Astra ve Sol modelleri vardır. Claude Mythos 5.2, hızlı kip ve 1 milyon bağlam ile listelenir.
-- **Eklenti kataloğu yaklaşık üçe katlandı.** Kayıtlı eklenti sayısı 1.051'den 2.918'e çıktı. Doğrulanmış satıcı eklentisi sayısı 9'dan 20'ye çıktı. Resmî mobil bağlayıcı her profile kurulur ve telefon eşlenene kadar boşta bekler.
+- **Kurulum tek soru sorar.** `hermes setup` beş ekran yerine modelin nasıl çalışacağını sorar. İstenmeyen bir arka plan servisi kurulmaz.
 - **Kimsenin izlemediği tur kod gönderemez.** Rutin, uyanma veya arka plan işi olarak başlayan tur birleştirme, sürüm yayınlama ve `main` dalına itmeyi reddeder. `/yolo` yalnızca yönetici tarafından ve yalnızca özel sohbette açılır. Bu davranış varsayılan olarak açıktır.
 
 ### Küçük düzeltmeler ve iyileştirmeler
@@ -28,284 +26,232 @@ Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. 
 - **Komut adları sadeleşti.** `/reload-mcp` ve `/reload-skills` artık `/reload mcp` ve `/reload skills` olarak yazılır. Ayrıntı komutu `/verbose` olarak kaldı. Eski sohbete dönüş `/resume` ile yapılır. `/loop`, `/heartbeat` komutunun yerini aldı. Eski adlar yeni yazımı söyler.
 - **Dosya araçları genişledi.** `read_file` günlüğün sonunu okur ve klasörü listeler. `search_files` aramanın eksiksiz olduğunu söyler. Python düzenlemeleri ty ile, TypeScript düzenlemeleri tsrs ile yaklaşık 20 milisaniyede denetlenir.
 - **Esc Esc sohbeti yerinde tarar.** İkinci Esc son istemi gösterir. Ok tuşları eski istemler arasında gezer. Enter, seçilen istemi kutuya geri koyar. Gönderene kadar silinmez. Bu davranış komut satırında ve terminal arayüzünde vardır.
-- **Webhook imzası değişti.** Yalnızca gövdeyi imzalayan eski `X-Webhook-Signature` başlığı artık 401 döner. Yeni gönderenler `X-Webhook-Signature-V2` ve `X-Webhook-Timestamp` kullanmalıdır. Kod barındırma servisinin kendi imza başlığı ve Linear imza başlığı çalışmaya devam eder.
-- **Bazı kanallar eklentiye taşındı.** Feishu, Lark, Weixin, QQ Bot, DingTalk, WeCom ve Yuanbao çekirdekten çıktı. Bunları kullanan mevcut evler eklentiyi aynı ayarlarla alır. ByteRover ve RetainDB bellek sağlayıcıları da eklentiye taşındı.
+- **Webhook imzası değişti.** Yalnızca gövdeyi imzalayan eski `X-Webhook-Signature` başlığı artık 401 döner. Yeni gönderenler `X-Webhook-Signature-V2` ve `X-Webhook-Timestamp` kullanmalıdır.
 - **Panel sohbetleri gateway'e geçti.** `dashboard.sessions` boşsa panel ve `hermes serve` sohbetleri profilin gateway'inde çalışır. Eski davranış için `dashboard.sessions: legacy` yazılır. İki komut da bunu kullanım dışı diye bildirir.
 - **Güncelleme yarım kalmaz.** Başarısız bir `hermes update` ya tamamen uygulanır ya da tamamen geri alınır. Okunabilir `state.db` dosyasının üzerine yazılmaz.
 - **Resmî masaüstü indirmesi küçüldü.** Upstream paketleri Chromium'u taşımadığı için yaklaşık 200 MB hafifledi. Bu airgap zip'i o indirmeyi intranet tarafına bırakmamak için Chromium'u içinde tutar. Paket boyutu bu yüzden v0.23.6 ile aynı mertebede kalır.
 
 ## Hermes v0.23.6 — 2 Aralık 2026
 
-**Kısaca:** v0.23.6 bir yama sürümü. Upstream, v0.23.5'ten bu yana birleşen yaklaşık 586 PR'ı (2.533 merge olmayan commit, 4.998 dosya) tek bir stabil sürümde topladı. Bu paket resmî sürüm (CLI ve kurulum paketleri), Microsoft Store uygulaması, Docker ve Hermes Cloud için yayımlandı. Upstream bu sürüm için de yalnızca kısa bir açıklama yayımladı ve ayrıntılı resmî notları v0.24.0 ile birlikte vereceğini söylüyor; o notlar v0.23.0'den bu yana her şeyi kapsayacak. Bu yüzden aşağıdaki özet, upstream'in kısa açıklamasına dayanıyor; bazı maddelerin ayrıntısı v0.24.0 notlarında netleşecek.
+**Kısaca:** v0.23.6 bir yama sürümüdür. Zamanlanmış işlerin sonucu gelen kutusuna düşer. `/mute` tek bir sohbeti sessize alır. Durum çubuğu önbelleğin sıcak mı soğuk mu olduğunu gösterir.
 
 ### Öne çıkanlar
 
-- **Feishu, Lark, QQ Bot, DingTalk ve Weixin çekirdekten çıkıp eklenti oldu.** Bu dört kanal artık çekirdekte değil, eklenti olarak çalışıyor. Bunları kullanan mevcut kurulumlar eklentiyi otomatik alıyor. Feishu varsayılan olarak kuruluyor ve yapılandırılana kadar boşta bekliyor.
-- **ByteRover ve RetainDB bellek sağlayıcıları kaldırıldı.** Bu iki bellek sağlayıcısı artık yok.
-- **Zamanlanmış işler için cron Inbox geldi.** Desktop ve Web'de zamanlanmış iş sonuçları için bir cron Inbox var. Bu sonuçlara yerinde devam edilebiliyor.
-- **`/loop` komutu `--forever` ve `--later` seçeneklerini kazandı.** Upstream bu seçenekleri v0.23.5 sonrası pencerede sayıyor; ayrıntıyı v0.24.0 notlarına bırakıyor.
-- **Sohbet bazlı `/mute` geldi.** `/mute` artık sohbet bazlı bir anahtar olarak çalışıyor.
-- **`/usage` ve durum çubukları önbellek durumunu gösteriyor.** Bu yüzeyler, prompt önbelleğinin canlı mı yoksa soğuk mu olduğunu ve kalan süreyi gösteriyor.
-- **Nous Portal oturumu dolmadan uyarı geliyor.** Ana kanal, Nous Portal oturumunun süresinin dolmasına yaklaştığında uyarı veriyor.
+- **Zamanlanmış işler için cron Inbox geldi.** Masaüstü ve web uygulamasında zamanlanmış iş sonuçları için bir gelen kutusu vardır. Bu sonuçlara yerinde devam edilir.
+- **`/loop` komutu `--forever` ve `--later` seçeneklerini kazandı.** Döngü bu iki seçenekle uzatılır veya ertelenir.
+- **Sohbet bazlı `/mute` geldi.** `/mute` artık tek bir sohbeti sessize alır.
+- **`/usage` ve durum çubukları önbellek durumunu gösteriyor.** Bu yüzeyler, istem önbelleğinin canlı mı yoksa soğuk mu olduğunu ve kalan süreyi gösterir.
 
 ### Küçük düzeltmeler ve iyileştirmeler
 
 - **Slash komutları sadeleşti.** Ayrıntı komutu olarak `/verbose` kaldı. Birkaç komut da üst komutlarının altına alındı.
-- **Matrix:** İsteğe bağlı olarak, gateway kapalıyken gelen mesajlar sonradan yakalanabiliyor.
-- **CLI sağlayıcıları:** agent-CLI sağlayıcıları, bir profil altında birkaç oturumu havuzlayabiliyor.
-- **Pencere planı seçicileri:** Model seçicilerinde maliyet çarpanları görünüyor.
-- **WhatsApp Web:** WhatsApp Web derlemesi `config.yaml` içinde sabitlendi.
-- **llm-wiki:** llm-wiki becerisi için isteğe bağlı yazımlı-graf (typed-graph) kipi eklendi.
-- **Hız ve katalog:** Eklenti ve paket yöneticisi geçişleri hızlandı. Kataloğa da geniş bir yeni eklenti grubu eklendi.
+- **llm-wiki:** llm-wiki becerisi için isteğe bağlı yazımlı-graf kipi eklendi.
+- **Hız:** Eklenti ve paket yöneticisi geçişleri hızlandı.
 
 ## Hermes v0.23.5 — 28 Kasım 2026
 
-**Kısaca:** v0.23.5 bir yama sürümü. Upstream, v0.23.4'ten bu yana birleşen yaklaşık 338 PR'ı (1.262 commit, 1.146 dosya) tek bir stabil sürümde topladı. Upstream bu sürüm için de yalnızca kısa bir açıklama yayımladı ve ayrıntılı resmî notları v0.24.0 ile birlikte vereceğini söylüyor. Bu yüzden aşağıdaki özet, upstream'in kısa açıklamasına ve commit başlıklarına dayanıyor; bazı maddelerin ayrıntısı v0.24.0 notlarında netleşecek. Bu sürümde değişikliklerin çoğu gateway, eklentiler ve dosya araçları üzerinde yoğunlaşıyor.
+**Kısaca:** v0.23.5 bir yama sürümüdür. Değişiklikler gateway, eklentiler ve dosya araçları üzerinde yoğunlaşır.
 
 ### Öne çıkanlar
 
-- **Boşta kalan sohbetler arka planda sıkıştırılıyor.** Gateway, bir süredir kullanılmayan sohbetleri artık her kanalda ve her bağlantı yolunda (route) arka planda sıkıştırıyor (compaction). Boşta geçen süre de artık sohbet geçmişine bakılarak ölçülüyor. Böylece uzun sohbetlerin bağlamı kendiliğinden toparlanıyor.
-- **`read_file` daha becerikli hâle geldi.** Araç, negatif bir offset verildiğinde dosyanın sonunu okuyabiliyor (tail). Bir klasör verildiğinde de içindekileri boyutlarıyla birlikte listeliyor. `execute_code` hücrelerine ise doğrudan ayrıştırılabilir sonuçlar veriyor. Bir log dosyasının son satırlarına bakmak artık tek adımda yapılabiliyor.
-- **`search_files` aramanın eksiksiz olup olmadığını söylüyor.** Bir içerik araması bütün sonucu verdiğinde (gizli dosyalar dahil) araç bunu açıkça belirtiyor. Hangi aramanın yapıldığını da anlatıyor. Bu sayede model aynı aramayı gereksiz yere tekrarlamıyor.
-- **Varsayılan eklentiler için süresi sınırlı bir ön kontrol geldi.** Desktop, Docker ve CLI, yerel gateway başlamadan önce varsayılan eklentiler için süresi sınırlı bir ön kontrol (preflight) çalıştırıyor; Desktop'ta bu süre 120 saniye. Commit notlarına göre bu kontrol, ağ yokken ve önbellek eskiyken açılışı engellemiyor (offline stale-cache fail-open). Başarısız bir varsayılan eklenti kurulumu da her bekleme süresinde (backoff) yalnızca bir kez deneniyor. Bu davranış internetsiz kurulumlar için önem taşıyor.
-- **Profil yeniden adlandırıldığında eklentiler doğru profilde kalıyor.** Upstream, bir profil yeniden adlandırıldığında, taşındığında ya da silindiğinde eklenti işlerinin doğru profile bağlı kalması için uzun bir düzeltme serisi yaptı. Birden fazla profille çalışan kullanıcılar bu düzeltmelerden doğrudan yararlanıyor.
-- **Gateway yeniden başlatmaları ve platform değişiklikleri daha sağlam çalışıyor.** Ayar değiştiğinde tek bir platform adaptörü, gateway'in tamamı yeniden başlatılmadan canlı olarak başlatılabiliyor ya da durdurulabiliyor. Başarısız bir `/restart` artık sonraki yeniden başlatmaları engellemiyor. Tamamlanmayan bir durdurma işlemi de kapanma bekçisini (shutdown watchdog) devre dışı bırakmıyor. Eklentisi eksik olan bir platform ise gateway'in açılmasını geciktirmiyor.
-- **Eklentiler için yeni API yüzeyleri açıldı.** Eklentiler artık çalışan turu Hermes'in mi başlattığını ve oturumun nasıl oluşturulduğunu (alt ajan ya da fork) okuyabiliyor. Cron üzerinden adı verilmiş bir işi zamanlayabiliyor ve gateway'in sessizlik yardımcılarını kullanabiliyor. Eklentilerin OAuth kayıtları da yönlendirme adresini (redirect URI) sabitleyebiliyor.
-- **Solstice sağlayıcısı yenilendi.** Solstice, çıkarım için durumsuz (stateless) Interactions API'ye taşındı. Model listesi daraltıldı ve her model için ayrı düşünme seviyeleri gönderiliyor.
-- **CLI ve TUI, OSC 7577 protokolünü destekliyor.** CLI ve TUI artık OSC 7577 program sürdürme (resume) protokolünü tanıyor. Upstream bu özelliğin ayrıntısını v0.24.0 notlarına bıraktı.
-- **Prompt cache daha verimli kullanılıyor.** Bir isteğin prompt'u artık cevap üretilirken de sıcak tutuluyor. Başarısız bir keep-alive çağrısı da önbelleğe dokunmuş sayılmıyor. Bu değişiklikler uzun cevaplarda önbelleğin soğumasını önlemeyi amaçlıyor.
-- **Eklenti kataloğu büyüdü.** Kataloğa onlarca yeni topluluk eklentisi eklendi. Bunlar arasında yerel Dash ve Zeal dokümantasyon setlerinde ağ olmadan arama yapan `offline-docsets`, Calibre e-kitap kütüphanesini salt okunur tarayan `calibre-library`, `vaultwarden-secret-source` ve `linux-notify` yer alıyor.
+- **Boşta kalan sohbetler arka planda sıkıştırılıyor.** Gateway, bir süredir kullanılmayan sohbetleri her kanalda ve her bağlantı yolunda arka planda sıkıştırır. Boşta geçen süre sohbet geçmişine bakılarak ölçülür. Uzun sohbetlerin bağlamı kendiliğinden toparlanır.
+- **`read_file` daha becerikli hâle geldi.** Araç, negatif bir offset verildiğinde dosyanın sonunu okur. Bir klasör verildiğinde içindekileri boyutlarıyla listeler. `execute_code` hücrelerine ayrıştırılabilir sonuçlar verir. Bir log dosyasının son satırlarına bakmak tek adımda yapılır.
+- **`search_files` aramanın eksiksiz olup olmadığını söylüyor.** Bir içerik araması bütün sonucu verdiğinde araç bunu açıkça belirtir. Hangi aramanın yapıldığını da anlatır. Model aynı aramayı gereksiz yere tekrarlamaz.
+- **Varsayılan eklentiler için süresi sınırlı bir ön kontrol geldi.** Masaüstü ve komut satırı, yerel gateway başlamadan önce varsayılan eklentiler için süresi sınırlı bir ön kontrol çalıştırır. Masaüstünde bu süre 120 saniyedir. Ağ yokken ve önbellek eskiyken açılış engellenmez. Başarısız bir varsayılan eklenti kurulumu her bekleme süresinde yalnızca bir kez denenir.
+- **Profil yeniden adlandırıldığında eklentiler doğru profilde kalıyor.** Bir profil yeniden adlandırıldığında, taşındığında ya da silindiğinde eklenti işleri doğru profile bağlı kalır.
+- **Gateway yeniden başlatmaları daha sağlam çalışıyor.** Ayar değiştiğinde tek bir platform adaptörü, gateway'in tamamı yeniden başlatılmadan açılır ya da kapanır. Başarısız bir `/restart` sonraki yeniden başlatmaları engellemez. Tamamlanmayan bir durdurma kapanma bekçisini devre dışı bırakmaz. Eklentisi eksik olan bir platform gateway'in açılmasını geciktirmez.
+- **Eklentiler için yeni API yüzeyleri açıldı.** Eklentiler çalışan turu Hermes'in mi başlattığını ve oturumun nasıl oluşturulduğunu okur. Adı verilmiş bir işi zamanlayabilir ve gateway'in sessizlik yardımcılarını kullanabilir.
+- **Komut satırı ve terminal arayüzü OSC 7577 protokolünü destekliyor.** Terminal, Hermes'i kapandıktan sonra aynı oturumda yeniden açabilir.
+- **İstem önbelleği daha verimli kullanılıyor.** Bir isteğin istemi cevap üretilirken de sıcak tutulur. Başarısız bir canlı tutma çağrısı önbelleğe dokunmuş sayılmaz. Uzun cevaplarda önbellek daha geç soğur.
 
 ### Küçük düzeltmeler ve iyileştirmeler
 
-- **Windows:** Paket yöneticisi, kopyalama, silme, önbellek ve kurtarma yollarını Windows'ta uzun yol biçimiyle yazıyor. uv indirmesi yavaş bir bağlantıda zaman aşımına düşerse Hermes yol gösteren bir ipucu veriyor. İndirme eşzamanlılığı ve yeniden deneme ayarları da artık korunuyor.
-- **Dashboard:** `hermes dashboard password`, çok satırlı değerler içeren bir `.env` dosyasında atamaları bütün olarak siliyor. UTF-8 olmayan bir `.env` dosyası, `config.yaml` yazılmadan önce reddediliyor. Başka bir host'ta başlatılan oturum açma işlemi yapılandırılmış genel adreste tamamlanıyor.
-- **hermes doctor:** PATH satırlarını değerlendiren mantık bir dizi düzeltme aldı. Komut artık tek bir komut için PATH ayarlayan satırları ya da `PYTHONPATH=` satırlarını yanlışlıkla PATH ayarı saymıyor.
-- **Oturum arama:** `session_search` artık sıfır sonuç ya da kendi aramalarının yankısı yerine gerçek geçmişi döndürüyor. Tarihe göre sıralama da düzeltildi.
-- **Kullanım limitleri:** Dolan bir plan penceresi her yüzeyde hız sınırı olarak gösteriliyor. Claude plan penceresi dolduğunda Hermes ilk 429 hatasında başka bir kimlik bilgisine geçiyor.
-- **Profiller:** Dışa aktarılan bir profildeki bağlantılar göreli olarak yazılıyor, böylece arşiv başka bir makinede içe aktarılabiliyor. İçe aktarılan profilin `.env` dosyası yalnızca sahibine açık oluyor.
-- **CLI:** Oturum ve eklenti seçicilerinde ok tuşları yeniden çalışıyor.
-- **Paket içeriği:** WhatsApp köprüsü artık mühürlü pakete (sealed payload) dahil ediliyor.
-- **Docker:** İmaj yükseltmesi artık imajın kendi eklerini yeniden kurarak veri hacmini doldurmuyor.
+- **Windows:** Paket yöneticisi kopyalama, silme, önbellek ve kurtarma yollarını Windows'ta uzun yol biçimiyle yazar. İndirme eşzamanlılığı ve yeniden deneme ayarları korunur.
+- **Dashboard:** `hermes dashboard password`, çok satırlı değerler içeren bir `.env` dosyasında atamaları bütün olarak siler. UTF-8 olmayan bir `.env` dosyası, `config.yaml` yazılmadan önce reddedilir.
+- **hermes doctor:** PATH satırlarını değerlendiren mantık düzeltildi. Komut, tek bir komut için PATH ayarlayan satırları ya da `PYTHONPATH=` satırlarını yanlışlıkla PATH ayarı saymaz.
+- **Oturum arama:** `session_search` sıfır sonuç ya da kendi aramalarının yankısı yerine gerçek geçmişi döndürür. Tarihe göre sıralama da düzeltildi.
+- **Profiller:** Dışa aktarılan bir profildeki bağlantılar göreli yazılır. Arşiv başka bir makinede içe aktarılır. İçe aktarılan profilin `.env` dosyası yalnızca sahibine açıktır.
+- **Komut satırı:** Oturum ve eklenti seçicilerinde ok tuşları yeniden çalışır.
 
 ## Hermes v0.23.4 — 24 Kasım 2026
 
-**Kısaca:** v0.23.4 bir yama sürümü. Upstream, v0.23.3'ten bu yana birleşen yaklaşık 229 PR'ı (1.122 commit, 1.316 dosya) tek bir stabil sürümde topladı. Upstream bu sürüm için yalnızca kısa bir açıklama yayımladı ve ayrıntılı resmî notları v0.24.0 ile birlikte vereceğini söylüyor. Bu yüzden aşağıdaki özet, upstream'in kısa açıklamasına ve commit başlıklarına dayanıyor; bazı maddelerin ayrıntısı v0.24.0 notlarında netleşecek.
+**Kısaca:** v0.23.4 bir yama sürümüdür. Eski backend gateway'e taşınır. Masaüstü daha akıcı çizilir. Kurumsal güvenlik ayarları merkezi yapılandırmadan okunur.
 
 ### Öne çıkanlar
 
-- **Gemini 4 modelleri geldi.** Gemini 4 Hydrogen, Neon ve Carbon modelleri Nous Portal, OpenRouter ve Vertex üzerinden seçilebiliyor. Gemini 4 Neon için ayrıca çok yüksek bir düşünme seviyesi (xhigh) eklendi.
-- **Eski backend'i gateway'e taşımak kolaylaştı.** Yeni `hermes gateway migrate --backends` komutu, eski serve ya da dashboard backend'ini gateway'e taşıyor. Komut önce bir plan ve ön kontrol çıkarıyor, `--dry-run` ile deneme yapmanıza izin veriyor, sorun çıkarsa geri almayı (rollback) destekliyor. Dashboard'un System sayfasına da bu taşıma için bir kart eklendi. `hermes update` güncellemeden sonra hâlâ eski bir backend çalışıyorsa bunu adıyla bildiriyor.
-- **Eklenti ayarları terminalden düzenlenebiliyor.** `hermes plugins config` komutu bir eklentinin ayarlarını doğrudan terminalden değiştirmenizi sağlıyor. Terminalden bir eklenti kurduğunuzda Hermes yeni eklentinin ayarlarını listeliyor ve düzenlemeyi öneriyor.
-- **Desktop'ta sandbox izinleri onay kartıyla soruluyor.** Bir sandbox bir klasöre ya da bir siteye erişmek istediğinde Desktop uygulaması bunu bir onay kartıyla size soruyor.
-- **Desktop daha akıcı çalışıyor.** Upstream, akan (streaming) cevapların ve sohbet geçmişinin (transcript) çizimi üzerinde uzun bir performans çalışması yaptı. Uzun cevaplar artık her parçada mesajın tamamını yeniden işlemiyor, bu da arayüzü hafifletiyor. Profil değiştirme yavaş sürdüğünde artık kademeli bir gösterge çıkıyor ve başarısız olursa tekrar denenebiliyor.
-- **Gateway hangi istemcinin konuştuğunu biliyor.** Desktop ve Webapp gibi istemciler gateway'e bağlanırken kendilerini tanıtıyor. Her tur, onu gönderen istemciyle işaretleniyor ve eklentiler bu bilgiyi okuyabiliyor.
-- **Dashboard şifresi TTY olmadan ayarlanabiliyor.** `hermes dashboard password` komutu artık etkileşimli bir terminal istemeden giriş şifresini belirleyebiliyor.
-- **Skill açıklama uzunluğu ayarlanabiliyor.** `skills.index_desc_limit` ayarıyla skill dizinindeki açıklamaların uzunluğunu belirleyebiliyorsunuz. Hatalı bir değer girilirse Hermes hata vermek yerine varsayılan 60'a dönüyor.
-- **Güvenlik ayarları merkezi yönetimi dikkate alıyor.** Güvenlik ve URL güvenliği ayarları artık yönetilen kapsamdaki (managed scope) yapılandırmadan da okunuyor. Kurumsal ortamda merkezi olarak verilen güvenlik ayarları böylece atlanmıyor.
-- **Eklenti kataloğu büyüdü.** Katalog'a çok sayıda yeni topluluk eklentisi eklendi; bunlar arasında birkaç yeni memory sağlayıcısı da bulunuyor.
+- **Eski backend'i gateway'e taşımak kolaylaştı.** `hermes gateway migrate --backends` eski serve ya da dashboard backend'ini gateway'e taşır. Komut önce bir plan ve ön kontrol çıkarır. `--dry-run` ile deneme yapılır. Sorun çıkarsa geri alma desteklenir. Dashboard'un Sistem sayfasına da bu taşıma için bir kart eklendi. `hermes update` güncellemeden sonra hâlâ eski bir backend çalışıyorsa bunu adıyla bildirir.
+- **Eklenti ayarları terminalden düzenlenebiliyor.** `hermes plugins config` bir eklentinin ayarlarını terminalden değiştirir. Terminalden bir eklenti kurulduğunda Hermes yeni ayarları listeler ve düzenlemeyi önerir.
+- **Masaüstünde sandbox izinleri onay kartıyla soruluyor.** Bir sandbox bir klasöre ya da bir siteye erişmek istediğinde masaüstü uygulaması bunu bir onay kartıyla sorar.
+- **Masaüstü daha akıcı çalışıyor.** Akan cevapların ve sohbet geçmişinin çizimi hızlandı. Uzun cevaplar her parçada mesajın tamamını yeniden işlemez. Profil değiştirme yavaş sürdüğünde kademeli bir gösterge çıkar. Başarısız olursa tekrar denenir.
+- **Gateway hangi istemcinin konuştuğunu biliyor.** Masaüstü ve web uygulaması gateway'e bağlanırken kendilerini tanıtır. Her tur, onu gönderen istemciyle işaretlenir. Eklentiler bu bilgiyi okur.
+- **Dashboard şifresi terminal sormadan ayarlanabiliyor.** `hermes dashboard password` etkileşimli bir istem olmadan giriş şifresini belirler.
+- **Beceri açıklama uzunluğu ayarlanabiliyor.** `skills.index_desc_limit` ayarı beceri dizinindeki açıklamaların uzunluğunu belirler. Hatalı bir değer varsayılan 60'a döner.
+- **Güvenlik ayarları merkezi yönetimi dikkate alıyor.** Güvenlik ve adres güvenliği ayarları yönetilen kapsamdaki yapılandırmadan da okunur. Merkezi olarak verilen güvenlik ayarları atlanmaz.
 
 ### Küçük düzeltmeler ve iyileştirmeler
 
-- **Windows:** Dashboard ve gateway, `wmic` olmayan Windows sistemlerinde de backend'i bulabiliyor. Elle başlatılmış bir backend yeniden başlatıldığında kendi çalışma klasöründe açılıyor. Farklı büyük-küçük harfle yazılmış bir `.env` dosyası artık sessizce kullanılmıyor, açıkça reddediliyor. Başarısız bir profil içe aktarma işlemi geride dosya bırakmıyor.
-- **Vault (kayıtlı giriş bilgileri):** Şifre ve giriş bilgisi doldurma akışı çok sayıda güvenlik düzeltmesi aldı. Şifre ve kart bilgileri artık tuş vuruşu olarak gönderilmiyor ve her doldurma işlemi doğrulanmış sayfa oturumuna bağlanıyor. Parantez içinde ülke kodu olan telefon numaraları da doğru kaydediliyor.
-- **Kanban:** Modeli belirtilmemiş kartlar, yerel ya da kendi sunucunuzda çalışan (self-hosted) bir modele gidecekse doğru şekilde erteleniyor. Kartın modeli artık CLI ile aynı mantıkla seçiliyor.
-- **Zamanlanmış görevler (cron):** Hazır gelen sabah brifingi, Google kurulumu olmayan kullanıcılarda artık hata vermiyor. Bozuk ya da kod biçiminde yazılmış bir `[SILENT]` işareti artık sohbete düşmüyor.
-- **Memory:** Kapalı bir memory sağlayıcısı listelenirken artık yüklenmiyor. Panel, park edilmiş bir sağlayıcının neden yüklenmediğini daha açık anlatıyor.
-- **Telegram:** `python-telegram-bot` sonradan kurulduğunda taslak (draft) akışı ilk çalıştırmadan itibaren çalışıyor.
-- **Sertifikalar:** Dışa aktarılmış bir `SSL_CERT_FILE` sertifika paketi artık korunuyor; bu, özel sertifika kullanan kurumsal ağlarda işe yarıyor.
-- **Terminal araçları:** Kaydedilen terminal önizlemesi artık çıktının son kısmını da gösteriyor.
+- **Windows:** Dashboard ve gateway, `wmic` olmayan Windows sistemlerinde de backend'i bulur. Elle başlatılmış bir backend yeniden başlatıldığında kendi çalışma klasöründe açılır. Farklı büyük-küçük harfle yazılmış bir `.env` dosyası açıkça reddedilir. Başarısız bir profil içe aktarma geride dosya bırakmaz.
+- **Kayıtlı giriş bilgileri:** Şifre ve giriş bilgisi doldurma akışı sıkılaştırıldı. Şifre ve kart bilgileri tuş vuruşu olarak gönderilmez. Her doldurma doğrulanmış sayfa oturumuna bağlanır. Parantez içinde ülke kodu olan telefon numaraları doğru kaydedilir.
+- **Kanban:** Modeli belirtilmemiş kartlar, yerel ya da kendi sunucunuzda çalışan bir modele gidecekse ertelenir. Kartın modeli komut satırıyla aynı mantıkla seçilir.
+- **Zamanlanmış görevler:** Bozuk ya da kod biçiminde yazılmış bir `[SILENT]` işareti sohbete düşmez.
+- **Bellek:** Kapalı bir bellek sağlayıcısı listelenirken yüklenmez. Panel, park edilmiş bir sağlayıcının neden yüklenmediğini daha açık anlatır.
+- **Sertifikalar:** Dışa aktarılmış bir `SSL_CERT_FILE` sertifika paketi korunur. Özel sertifika kullanan kurumsal ağlarda bu paket işe yarar.
+- **Terminal araçları:** Kaydedilen terminal önizlemesi çıktının son kısmını da gösterir.
 
 ## Hermes v0.23.3 — 20 Kasım 2026
 
-**Kısaca:** v0.23.3 bir yama sürümü. Upstream, v0.23.2'den bu yana birleşen yaklaşık 370 PR'ı (1.657 merge olmayan commit, 3.948 dosya, +222.379 / −96.154; 60 kapatılan issue) tek bir stabil sürümde topladı. Bu etiket resmî sürüm (CLI ve kurulum paketleri), Microsoft Store uygulaması, Docker ve Hermes Cloud için yayımlandı. Bu penceredeki ayrıntılı resmî notları v0.24.0 ile birlikte yayımlayacağını söylüyor (v0.23.0'dan itibaren her şeyi kapsayacak); bu yüzden aşağıdaki özet yalnızca upstream'in bu sürüm için yazdığı kısa açıklamaya dayanıyor.
-
-Upstream, resmî Desktop kurulum paketinin (`.exe` / `.dmg`) bu sürümde değişmediğini, bir sonraki paketli sürümle güncelleneceğini yazıyor. Bu airgap paketi ise v0.23.3 kaynağından factory ile derlendi; paketteki `hermes.exe` v0.23.3 bildirdi.
+**Kısaca:** v0.23.3 bir yama sürümüdür. Resmî masaüstü kurulum paketi bu sürümde değişmedi. Bu airgap paketi v0.23.3 kaynağından derlendi. Paketteki `hermes.exe` v0.23.3 bildirir.
 
 ### Öne çıkanlar
 
-- **Prompt-cache yaşam döngüsü denetleyicisi.** Tek bir denetleyici prompt-cache'i yönetiyor: uzun araç çalıştırmaları boyunca cache'i sıcak tutuyor, boşta kalan sohbetleri 1 saatlik cache süresi dolmadan sıkıştırıyor, Nous Portal'da tam 1 saatlik yaşam döngüsünü kullanıyor. `prompt_caching.cache_ttl` ayarının varsayılanı artık `auto`.
-- **Sıkıştırmada araç sonuçları arşivleniyor.** Sohbet sıkıştırılırken atılan araç sonuçları artık arşivleniyor.
-- **Proaktif temizlik varsayılan olarak açık.** Eski araç sonuçlarını proaktif olarak budayan özellik artık varsayılan olarak açık geliyor.
-- **İlk kurulum tek soruya indi.** CLI'nin ilk çalıştırma kurulumu tek soruyla tamamlanıyor ve ücretsiz katman da seçenekler arasında.
-- **Yeni modeller.** GPT-6.2 Astra ve Sol (Pro sürümleri dahil) OpenRouter ve Nous Portal üzerinden destekleniyor.
-- **Bot Chat'te yeni şerit.** Bot Chat yazma alanının üstünde "Waiting on teammates" (takım arkadaşları bekleniyor) şeridi var.
-- **Linux AppImage.** Ajan yükü, her derleme için sabit bir kopyadan çalıştırılıyor; bu değişiklik Windows airgap paketini etkilemez.
-- **Depolama katmanı.** Depolama katmanı bir kalıcılık arayüzünün arkasına ayrıldı; SQLite arka ucu bu arayüzün altında çalışıyor.
-- **Eklenti kataloğu.** Eklenti kataloğuna büyük bir yeni giriş grubu eklendi.
+- **İstem önbelleğinin yaşam döngüsü tek yerden yönetiliyor.** Uzun araç çalıştırmaları boyunca önbellek sıcak tutulur. Boşta kalan sohbetler bir saatlik süre dolmadan sıkıştırılır. `prompt_caching.cache_ttl` ayarının varsayılanı `auto` oldu.
+- **Sıkıştırmada araç sonuçları arşivleniyor.** Sohbet sıkıştırılırken atılan araç sonuçları arşivlenir.
+- **Proaktif temizlik varsayılan olarak açık.** Eski araç sonuçlarını proaktif olarak budayan özellik varsayılan olarak açıktır.
+- **İlk kurulum tek soruya indi.** Komut satırının ilk çalıştırma kurulumu tek soruyla tamamlanır.
+- **Bot sohbetinde yeni şerit.** Bot sohbetinin yazma alanının üstünde takım arkadaşlarının beklendiğini söyleyen bir şerit vardır.
+- **Depolama katmanı.** Depolama bir kalıcılık arayüzünün arkasına ayrıldı. SQLite arka ucu bu arayüzün altında çalışır.
 
 ### Güvenlik güncellemeleri
 
-- Bağımlılık güvenlik güncellemeleri: `oauthlib`, `opentelemetry` ve `tornado`.
+- Bağımlılık güvenlik güncellemeleri yapıldı. `oauthlib`, `opentelemetry` ve `tornado` yenilendi.
 
 ### Güncelleme notu
 
-- Upstream'e göre Microsoft Store uygulaması Store üzerinden, CLI `hermes update` ile, Docker ve Hermes Cloud ise `nousresearch/hermes-agent:stable` (veya `:latest`) ile güncelleniyor. Bu airgap paketinde güncelleme, zip'teki kurulum betikleriyle yapılır.
+- Bu airgap paketinde güncelleme, zip içindeki kurulum betikleriyle yapılır.
 
 ## Hermes v0.23.2 — 17 Kasım 2026
 
-**Kısaca:** v0.23.2 bir yama sürümü. Upstream, v0.23.1'den bu yana birleşen yaklaşık 1.989 PR'ı (7.918 merge olmayan commit, 5.211 dosya, +239.733 / −22.788; 940 kapatılan issue) tek bir stabil sürümde topladı. Bu etiket resmî sürüm (CLI ve kurulum paketleri), Microsoft Store uygulaması, Docker ve Hermes Cloud için yayımlandı. Ayrıntılı resmî notları v0.24.0 ile birlikte yayımlayacağını söylüyor; bu yüzden aşağıdaki özet yalnızca upstream'in bu sürüm için yazdığı kısa açıklamaya dayanıyor.
-
-Upstream, resmî Desktop kurulum paketinin (`.exe` / `.dmg`) bu sürümde değişmediğini, bir sonraki paketli sürümle güncelleneceğini yazıyor. Bu airgap paketi ise v0.23.2 kaynağından factory ile derlendi; paketteki `hermes.exe` v0.23.2 bildirdi.
+**Kısaca:** v0.23.2 bir yama sürümüdür. Resmî masaüstü kurulum paketi bu sürümde değişmedi. Bu airgap paketi v0.23.2 kaynağından derlendi. Paketteki `hermes.exe` v0.23.2 bildirir.
 
 ### Öne çıkanlar
 
-- **Kalıcı alt ajanlar.** Gateway yeniden başlasa veya çökse bile dayanan, kendi sohbetlerinde sürdürülebilen alt ajanlar eklendi.
-- **Oturum başına bir prompt-cache saati.** Her oturum kendi prompt-cache saatini kullanıyor.
-- **Yeni komutlar.** `hermes fallback check` yedek zincirinin hazır olup olmadığını kontrol ediyor; `hermes update --force` gateway'leri boşalmayı beklemeden durduruyor.
-- **Telegram ve Discord giriş kodları.** `browser_vault` için tek kullanımlık kodlar Telegram ve Discord'dan girilebiliyor. İsteğe bağlı paylaşılan Telegram DM konuları da eklendi.
-- **Model ve API güncellemeleri.** Gemini 3 ve sonrası (Gemini 4 Carbon dahil) için varsayılan olarak Gemini Interactions API kullanılıyor; Claude Mythos 5.2 için fast mode var.
-- **Zamanlanmış iş seçenekleri.** Cron işlerinde `wrap_response` ve her çalıştırmada yeni bir thread açma seçenekleri eklendi.
-- **Eklenti API'si genişledi.** Yeni API'ler: `ctx.fork_session`, `ctx.redact_text()`, `ctx.register_idle_task`. Modül taşınmalarında güncellemelerin çalışması için uyumluluk katmanları da geldi.
-- **Katalog ve macOS paketi.** Eklenti kataloğuna büyük bir yeni giriş grubu eklendi. macOS paketi inceldi ve Chromium'u ilk kullanımda kuruyor; bu değişiklik Windows airgap paketini etkilemez.
+- **Kalıcı alt ajanlar.** Gateway yeniden başlasa veya çökse bile alt ajanlar kendi sohbetlerinde sürdürülür.
+- **Oturum başına bir istem önbelleği saati.** Her oturum kendi istem önbelleği saatini kullanır.
+- **Yeni komutlar.** `hermes fallback check` yedek zincirinin hazır olup olmadığını kontrol eder. `hermes update --force` gateway'leri boşalmayı beklemeden durdurur.
+- **Zamanlanmış iş seçenekleri.** Zamanlanmış işlerde cevap sarmalayıcısı kapatılır. Her çalıştırmada yeni bir konu açılır.
+- **Eklenti arayüzü genişledi.** `ctx.fork_session`, `ctx.redact_text()` ve `ctx.register_idle_task` eklendi. Modül taşınmalarında güncellemelerin çalışması için uyumluluk katmanları geldi.
 
 ### Küçük düzeltmeler ve iyileştirmeler
 
-- **Desktop / özel sağlayıcı:** Ağustos yapımında çıplak `custom` sağlayıcısıyla açılmış sohbetler, güncellemeden sonra yeniden mesaj gönderebiliyor (#156545).
-- **Yayın akışı:** Todo veya bellek çağrısının yanında akan bir Desktop ya da TUI yanıtı artık duruyor; Durdur düğmesi açık kalmıyor (#156553).
-- **Telegram ve benzeri sohbetler:** Akış ortasında çökünce yinelenen "Recovered reply" görünmüyor; sözcük içinde kalan bir anahtar öneki (`program_id`) zamanında gösteriliyor (#156546).
-- **Desktop yazı:** Uygulama açılırken ve son sohbeti sürdürürken yazılanlar kaybolmuyor veya bozulmuyor (#156615, #156642). Yeniden bağlandıktan sonra yanıt bir kez ve eksiksiz, ekler dahil görünüyor (#156611).
-- **Webapp:** Bu kurulum Nous Portal'a girişli değilken Hermes Cloud ajanlarını açmak, Webapp girişine yönlendirmek yerine Nous Portal'a girilmesini söylüyor (#156652).
-- **CLI:** Başlangıçtaki güncelleme denetimi güncelleme kaynağını beklerken CLI'dan çıkınca `git` süreç olarak açık kalmıyor (#156616).
+- **Masaüstü ve özel sağlayıcı:** Eski bir `custom` sağlayıcısıyla açılmış sohbetler güncellemeden sonra yeniden mesaj gönderir. Bu yol, şirket içi model sunucusuna bağlı sohbetleri de kapsar.
+- **Yayın akışı:** Yapılacaklar veya bellek çağrısının yanında akan bir masaüstü ya da terminal yanıtı artık durur. Durdur düğmesi açık kalmaz.
+- **Masaüstü yazı:** Uygulama açılırken ve son sohbet sürdürülürken yazılanlar kaybolmaz. Yeniden bağlandıktan sonra yanıt bir kez ve eksiksiz görünür.
 
 ## Hermes v0.23.1 — 10 Kasım 2026
 
-**Kısaca:** v0.23.1 bir yama sürümü. Upstream, v0.23.0'dan bu yana birleşen yaklaşık 618 PR'ı (2.578 commit, 2.781 dosya) tek bir stabil sürümde topladı. Ayrıntılı resmî notları v0.24.0 ile birlikte yayımlayacağını söylüyor; bu yüzden aşağıdaki özet upstream'in bu sürüm için yazdığı kısa açıklamaya ve birleşen PR başlıklarına dayanıyor.
+**Kısaca:** v0.23.1 bir yama sürümüdür. Grup sohbetleri gateway üzerinde yürür. Esc ile önceki mesaja dönülür. Uygulama içi tarayıcı kayıtlı girişleri doldurur.
 
 ### Öne çıkanlar
 
-- **Eklenti kataloğu yeniden okunabiliyor.** 9 Kasım'dan beri yayımlanan `plugin-catalog.json` 2 MiB sınırını aştığı için istemciler sessizce paketle gelen eski kataloğa düşüyordu; sınır 16 MiB'a çıkarıldı (#151860). İnternetsiz kurulumda canlı katalog zaten erişilemediği için bu düzeltmenin intranette doğrudan etkisi sınırlıdır.
-- **Esc ile geri sarma.** TUI ve klasik CLI'da Esc ile önceki mesaja dönülüyor; eski geri sarma (rewind) liste seçicisinin yerini alıyor.
-- **Grup sohbetleri Desktop olmadan da çalışıyor.** Group Chats artık Desktop açık olmadan bir gateway üzerinde yürüyebiliyor ve başka bilgisayarlardaki botları odaya alabiliyor.
-- **Kayıtlı gateway bağlantıları ortak.** Desktop ve Webapp aynı kayıtlı gateway bağlantılarını paylaşıyor; silinen bir bağlantı yeniden başlatmadan sonra geri gelmiyor. Webapp'te kayıtlı SSH terminalleri SSH üzerinden açılıyor ve bağlantılar test edilebiliyor.
-- **Uygulama içi tarayıcıda gerçek profil.** Uygulama içi tarayıcı gerçek tarayıcı profilinizle oturum açabiliyor ve kayıtlı girişleri adres çubuğundan doldurabiliyor.
-- **Yeni komutlar.** Yerel istemciler için `hermes gateway attach`, ayrıca `hermes clipboard image --json`.
-- **Eklenti API'si genişledi.** Oturuma özel ortam değerleri, eklenti JSON-RPC yöntemleri ve olayları, `llm.oneshot` yardımcı görevleri, sıkıştırmada değişmeyen `conversation_id`, gateway'de `on_session_open` ve `post_curator_run` kancaları.
-- **Yeni model ve katalog girişleri.** Model listesine Claude Fable 5.2 eklendi; eklenti kataloğuna çok sayıda yeni topluluk eklentisi girdi.
+- **Esc ile geri sarma.** Terminal arayüzünde ve klasik komut satırında Esc ile önceki mesaja dönülür.
+- **Grup sohbetleri masaüstü kapalıyken de çalışıyor.** Grup sohbeti bir gateway üzerinde yürür. Başka bilgisayarlardaki botlar odaya alınır.
+- **Kayıtlı gateway bağlantıları ortak.** Masaüstü ve web uygulaması aynı kayıtlı gateway bağlantılarını paylaşır. Silinen bir bağlantı yeniden başlatmadan sonra geri gelmez. Kayıtlı SSH terminalleri SSH üzerinden açılır ve bağlantılar test edilir.
+- **Uygulama içi tarayıcıda gerçek profil.** Uygulama içi tarayıcı gerçek tarayıcı profiliyle oturum açar. Kayıtlı girişler adres çubuğundan doldurulur.
+- **Yeni komutlar.** Yerel istemciler için `hermes gateway attach` eklendi. `hermes clipboard image --json` panodaki görüntüyü verir.
+- **Eklenti arayüzü genişledi.** Oturuma özel ortam değerleri, eklenti JSON-RPC yöntemleri ve olayları, `llm.oneshot` yardımcı görevleri eklendi. Sıkıştırmada `conversation_id` değişmez. Gateway'de `on_session_open` ve `post_curator_run` kancaları vardır.
 
 ### Küçük düzeltmeler ve iyileştirmeler
 
-- **Performans:** Transcript ve handoff okumaları hızlandı; tek seferlik çalıştırmalar otomatik oturum başlığı çağrısını atlıyor.
-- **Onaylar:** Slash onayları ve netleştirme soruları yalnızca isteyen kişiden yanıt kabul ediyor; `approvers: []` gerçek göndereni bağlıyor.
-- **Oturumlar ve profiller:** Yeniden adlandırılan profillerin yerel ve API sohbetleri devam ettirilebiliyor; taşınan profil deposu oturumlarını koruyor.
-- **Araçlar:** Hiç yanıt vermeyen bir `check_fn` gateway'in ilk turunu artık kilitlemiyor; `type` adlı araç şeması anahtarı isteği çökertmiyor.
-- **Güncelleme:** Bırakılan paketlerin klasörleri temizleniyor; başlangıç dosyası eksik hedefe güncelleme reddediliyor; gateway başlatma dosyaları önce yeniden yazılıyor.
-- **Güvenlik/günlük:** Proxy adresleri kimlik bilgileri olmadan günlüğe yazılıyor; yabancı Portal JWT'si 503 yerine 401 döndürüyor.
-- **Ses:** Yerel konuşma tanıma için PyAV 18.1.0 ve faster-whisper 1.2.1 sabitlendi (PyAV 19 hatası).
-- **Telegram:** Konular, albümler, yeniden bağlanma, biçimlendirme ve düğme yanıtlarında çok sayıda düzeltme.
-- **Desktop:** Yolunda `#` geçen medya dosyaları tanınıyor; `/model X --provider Y` doğru model değişikliğinden geçiyor; grup sohbetinde Yanıtla imleci mesaj kutusuna koyuyor.
+- **Performans:** Sohbet geçmişi ve devir okumaları hızlandı. Tek seferlik çalıştırmalar otomatik oturum başlığı çağrısını atlar.
+- **Onaylar:** Eğik çizgi onayları ve netleştirme soruları yalnızca isteyen kişiden yanıt kabul eder. `approvers: []` gerçek göndereni bağlar.
+- **Oturumlar ve profiller:** Yeniden adlandırılan profillerin sohbetleri devam eder. Taşınan profil deposu oturumlarını korur.
+- **Araçlar:** Hiç yanıt vermeyen bir `check_fn` gateway'in ilk turunu kilitlemez. `type` adlı araç şeması anahtarı isteği çökertmez.
+- **Güncelleme:** Bırakılan paketlerin klasörleri temizlenir. Başlangıç dosyası eksik hedefe güncelleme reddedilir. Gateway başlatma dosyaları önce yeniden yazılır.
+- **Günlük:** Vekil adresleri kimlik bilgileri olmadan günlüğe yazılır.
+- **Ses:** Yerel konuşma tanıma için PyAV 18.1.0 ve faster-whisper 1.2.1 sabitlendi.
+- **Masaüstü:** Yolunda `#` geçen medya dosyaları tanınır. `/model` komutu doğru model değişikliğinden geçer. Grup sohbetinde Yanıtla imleci mesaj kutusuna koyar.
 
 ## Hermes v0.23.0 — 6 Kasım 2026
 
-## Hermes Agent v0.22.7 → v0.23.0: bu sürümde neler var?
-
-_Upstream yayın tarihi: 5 Kasım 2026 · karşılaştırma: önceki airgap paketi v0.22.7_
-
-**Kısaca:** v0.23.0 "The Hearth Release". Upstream, v0.22.1–v0.22.7 yamalarını da toplayıp belgeledi. Odak: tek gateway etrafında toplanan Desktop/Webapp deneyimi, grup sohbetleri, eklenti ve harcama kontrolleri, daha hafif uzun ömürlü çalıştırma.
+**Kısaca:** v0.23.0 büyük bir sürümdür. Upstream, v0.22.1 ile v0.22.7 arasındaki yamaları da topladı. Odak, tek gateway etrafında toplanan masaüstü ve web deneyimi, grup sohbetleri ve daha hafif uzun ömürlü çalıştırmadır.
 
 ### Öne çıkanlar
 
-- **Desktop artık tarayıcı sekmesinde.** Gateway kendi Webapp'ini sunuyor; aynı sohbetler, Group Chats, eklentiler ve ayarlar ağınızdaki veya girişli bir public URL'deki herhangi bir tarayıcıda açılıyor (`webapp.enabled` / Web Access; varsayılan kapalı).
-- **Her konuşmanın sahibi tek gateway.** CLI, TUI, Desktop, editörler, botlar ve cron artık aynı oturumu paylaşıyor; çift yazma / kayıp mesaj riski azalıyor.
-- **Terminalde görüntü.** Yapıştırılan veya araçların aldığı ekran görüntüleri CLI/TUI içinde çiziliyor (kitty, Ghostty, iTerm2, WezTerm, Konsole vb.).
-- **Konuşmayı geri sarma.** Esc×2 veya `/rewind` ile önceki mesaja dönüp düzenleyip yeniden gönderebiliyor veya o noktadan yeni oturum çatallayabiliyorsunuz.
-- **Birden fazla makine tek Desktop penceresinde.** Yerel ve SSH/uzaktan gateway'ler aynı anda bağlı kalıyor; Group Chat farklı makinelerdeki botları karıştırabiliyor.
-- **Kendi kendine yürüyen Group Chats.** Lider / otomatik yönlendirme, cron'un odaya yazması, oda amacı ve ortak notlar, botların birbirini sonsuz ping'lemesi engeli.
-- **Eklentiler kendini güncelliyor.** `hermes plugins update`, isteğe bağlı Auto-update; katalog ~600'den 1050+ girişi; Verified katmanı.
-- **Ücretli araçlarda fiyat ve harcama limiti.** Onay isteminde çağrı fiyatı ve sohbet toplamı görünüyor; limit aşımında (YOLO dahil) soruyor.
-- **Yeni resmi eklentiler, daha ince çekirdek.** Meshy, ElevenLabs Music/SFX, X Chat, REA, bubblewrap; Camofox / mcp-serve / Singularity çekirdekten eklentiye taşındı.
-- **Delegation eklentiyle seçiliyor.** Varsayılan veya `advanced-delegation` (`/delegation`).
-- **Daha hafif ve hızlı.** Cron prompt cache, tek seferlik çağrılarda ~1570 token azalma, uzun yaşayan gateway'lerde kapalı oturum belleğinin bırakılması.
-- **Tanıtım videosu pakette.** Nous Research'ün v0.23.0 Hearth tanıtım videosu zip içinde: `docs/video/NousResearch-hermes-v0.23.0.mp4` (~17 MB, 1080p, ~107 sn). Kaynak bilgisi paket içindeki `docs/video/KAYNAK.txt` dosyasındadır.
+- **Masaüstü tarayıcı sekmesinde de açılıyor.** Gateway kendi web uygulamasını sunar. Aynı sohbetler, grup sohbetleri, eklentiler ve ayarlar yerel ağdaki bir tarayıcıda açılır. Bu yol varsayılan olarak kapalıdır.
+- **Her konuşmanın sahibi tek gateway.** Komut satırı, terminal arayüzü, masaüstü, düzenleyiciler ve zamanlanmış işler aynı oturumu paylaşır. Çift yazma ve kayıp mesaj riski azalır.
+- **Terminalde görüntü.** Yapıştırılan veya araçların aldığı ekran görüntüleri komut satırı ve terminal arayüzünde çizilir.
+- **Konuşma geri sarılıyor.** Esc tuşuna iki kez basılır veya `/rewind` yazılır. Önceki mesaj düzenlenip yeniden gönderilir. İstenirse o noktadan yeni oturum çatallanır.
+- **Birden fazla makine tek pencerede.** Yerel ve SSH ile bağlanan gateway'ler aynı anda bağlı kalır. Grup sohbeti farklı makinelerdeki botları bir araya getirir.
+- **Grup sohbetleri kendi kendine yürüyor.** Lider yönlendirmesi, zamanlanmış işin odaya yazması, oda amacı ve ortak notlar vardır. Botların birbirini sonsuz döngüde çağırması engellenir.
+- **Ücretli araçlarda fiyat ve harcama limiti.** Onay isteminde çağrı fiyatı ve sohbet toplamı görünür. Limit aşımında Hermes sorar.
+- **Alt ajan seçimi eklentiyle yapılır.** Varsayılan temsil ya da `advanced-delegation` seçilir. Komut `/delegation` şeklindedir.
+- **Çalıştırma daha hafif.** Zamanlanmış işlerin istem önbelleği tutulur. Tek seferlik çağrılar kısalır. Uzun yaşayan gateway kapalı oturumların belleğini bırakır.
+- **Tanıtım videosu pakette.** v0.23.0 tanıtım videosu zip içindedir. Dosya `docs/video/NousResearch-hermes-v0.23.0.mp4` yolundadır. Yanında `docs/video/KAYNAK.txt` durur.
 
 ### İndirme ve kurulum
 
-- **Paket:** `HermesAirgapBundle_v0.23.0_Win10_Desktop.zip` (Windows 10 x64, internetsiz kurulum). Paket bu projenin Releases sayfasındadır.
+- **Paket:** `HermesAirgapBundle_v0.23.0_Win10_Desktop.zip` dosyası Windows 10 x64 için internetsiz kurulum paketidir.
 - **Bütünlük:** Zip'in yanındaki `.sha256` dosyasıyla aktarımdan sonra SHA256 değerini kontrol edebilirsiniz.
-- **Kurulum:** Zip'i `C:\H4Transfer` altına açın, klasörde önce `InstallOrUpdateHermesAirgapped.bat Pilot`, ardından `InstallOrUpdateHermesAirgapped.bat Auto CleanVenv`.
+- **Kurulum:** Zip'i `C:\H4Transfer` altına açın. Klasörde önce `InstallOrUpdateHermesAirgapped.bat Pilot`, ardından `InstallOrUpdateHermesAirgapped.bat Auto CleanVenv` çalıştırın.
 
 ## Hermes v0.22.7 — 4 Kasım 2026
 
-**Kısaca:** v0.22.7 bir yama sürümü. Upstream, v0.22.6'dan bu yana birleşen yaklaşık 174 PR'ı (581 commit, 554 dosya) tek bir stabil sürümde topladı. Ayrıntılı resmî notları v0.23.0 ile birlikte yayımlayacağını söylüyor; bu yüzden aşağıdaki özet upstream'in bu sürüm için yazdığı kısa açıklamaya ve commit listesine dayanıyor.
+**Kısaca:** v0.22.7 bir yama sürümüdür. Grup sohbetlerine lider yönlendirmesi, oda amacı ve zamanlanmış iş yazması geldi.
 
 ### Öne çıkanlar
 
-- **Grup sohbetlerinde lider yönlendirmesi geldi.** Desktop Group Chats'te isteğe bağlı lead routing açılabiliyor; odanın başlığında Lead rozeti görünüyor.
-- **Zamanlanmış işler grup sohbetine yazabiliyor.** Cron işleri artık Group Chats odalarına mesaj gönderebiliyor.
-- **Oda amacı ve ortak notlar eklendi.** Grup odalarına amaç (purpose) ve paylaşılan notlar konabiliyor.
-- **Grup odası düzeni sadeleşti.** Üyeler tek sohbet sütununda toplanıyor; her üyenin anlık durumu görünüyor.
-- **Sabitlenmiş Kanban panoları sekme oldu.** Sık kullandığınız Kanban panolarını hızlı geçiş sekmeleri olarak sabitleyebiliyorsunuz.
-- **Diyagramlar Pele üzerinden çiziliyor.** Mermaid diyagramları ve `$$TeX$$` etiketleri Pele ile işleniyor; TeX etiketleri KaTeX ile diziliyor.
-- **Güncelleme hatası daha okunaklı.** Desktop'taki güncelleme hata kutusu, başarısız güncellemenin çıktısını ve bir rapor bağlantısını gösteriyor.
-- **Web Access ilerlemeyi gösteriyor.** Start adımında hangi aşamada olduğunuz ve çalışan bir saat görünüyor.
-- **Team Gateway'de Telegram bağlanabiliyor.** Telegram, paylaşılan bota bir hesap bağlanarak Team Gateway üzerinde kurulabiliyor.
-- **Slack konu sessizliği seçeneği geldi.** İsteğe bağlı `thread_followup_silence` ayarı, hitap edilmeyen konu (thread) yanıtlarını sessize alıyor.
-- **Daybreak anahtarı eklendi.** Katalogdaki ChatGPT abonelik modelleri için Daybreak anahtarı açılabiliyor; yalnızca sahibin yerel yüzeylerinde çalışıyor.
-- **Eklenti kataloğu genişledi.** Kataloğa yeni topluluk eklentileri eklendi.
+- **Grup sohbetlerinde lider yönlendirmesi geldi.** Masaüstü grup sohbetinde isteğe bağlı lider yönlendirmesi açılır. Odanın başlığında Lead rozeti görünür.
+- **Zamanlanmış işler grup sohbetine yazabiliyor.** Zamanlanmış işler grup sohbeti odalarına mesaj gönderir.
+- **Oda amacı ve ortak notlar eklendi.** Grup odalarına amaç ve paylaşılan notlar konur.
+- **Grup odası düzeni sadeleşti.** Üyeler tek sohbet sütununda toplanır. Her üyenin anlık durumu görünür.
+- **Sabitlenmiş Kanban panoları sekme oldu.** Sık kullanılan Kanban panoları hızlı geçiş sekmeleri olarak sabitlenir.
+- **Diyagramlar çiziliyor.** Mermaid diyagramları ve TeX etiketleri işlenir.
+- **Güncelleme hatası daha okunaklı.** Masaüstündeki güncelleme hata kutusu, başarısız güncellemenin çıktısını gösterir.
+- **Web erişimi ilerlemeyi gösteriyor.** Başlatma adımında hangi aşamada olunduğu ve çalışan bir saat görünür.
 
 ### Küçük düzeltmeler ve iyileştirmeler
 
-- **Dashboard güvenliği:** CORS ve WebSocket yükseltmeleri yalnızca belgelenmiş loopback origin'lere güveniyor; sabit geliştirme portlarına güven kaldırıldı.
-- **MCP:** stdio çocuk süreçleri, etkin profilin `HERMES_HOME` değerini alıyor; aynı adlı sunucu her profilde ayrı çocuk olarak açılıyor.
-- **Relay:** Geçici bir connector arızasından sonra bağlantı yeniden toparlanıyor; kayıp medya onayları belirsiz olarak işaretleniyor.
-- **Kurulum:** Edge TTS için ses seçimi sunuluyor; mevcut Edge sesleri korunuyor.
-- **Profiller:** Zorla kurulumda profil dizinleri korunuyor.
-- **Araç tanımları:** Canlı oturumdaki `tools[]` listesi, bir `check_fn` geri döndüğünde donuk kalıyor.
-- **Claude:** Claude Mythos ailesi zorunlu düşünme (mandatory-thinking) olarak işleniyor.
-- **Onay kuralları:** Onaylanmış bir kural artık kimlik bilgisi yüklemesini gizlemiyor; varyasyon seçicileri daha doğru taranıyor.
-- **Quick Entry:** Eski gateway sürümleriyle Quick Entry çalışmaya devam ediyor.
-- **Oturum:** Browse keşfi için varsayılan on oturum sınırı ayrı tutuluyor.
+- **Dashboard güvenliği:** CORS ve WebSocket yükseltmeleri yalnızca belgelenmiş loopback kökenlerine güvenir. Sabit geliştirme portlarına güven kaldırıldı.
+- **MCP:** stdio çocuk süreçleri, etkin profilin `HERMES_HOME` değerini alır. Aynı adlı sunucu her profilde ayrı çocuk olarak açılır.
+- **Profiller:** Zorla kurulumda profil dizinleri korunur.
+- **Araç tanımları:** Canlı oturumdaki araç listesi, bir `check_fn` geri döndüğünde donuk kalır.
+- **Onay kuralları:** Onaylanmış bir kural kimlik bilgisi yüklemesini gizlemez. Varyasyon seçicileri daha doğru taranır.
+- **Hızlı giriş:** Eski gateway sürümleriyle hızlı giriş çalışmaya devam eder.
+- **Oturum:** Gözatma keşfi için varsayılan on oturum sınırı ayrı tutulur.
 
 ## Hermes v0.22.6 — 3 Kasım 2026
 
-**Kısaca:** v0.22.6 bir yama sürümü. Upstream, v0.22.5'ten bu yana birleşen yaklaşık 776 PR'ı (3.448 commit, 4.316 dosya) tek bir stabil sürümde topladı. Ayrıntılı resmî notları v0.23.0 ile birlikte yayımlayacağını söylüyor; bu yüzden aşağıdaki özet upstream'in bu sürüm için yazdığı kısa açıklamaya ve commit listesine dayanıyor.
+**Kısaca:** v0.22.6 bir yama sürümüdür. Web uygulaması gateway'in kendi portundan sunulur. Zamanlanmış işler durdurulur. Sohbet sıkıştırması önceden hazırlanır.
 
 ### Öne çıkanlar
 
-- **Webapp geldi.** Hermes'i artık tarayıcıdan da kullanabiliyorsunuz; Webapp, gateway'in kendi portundan sunuluyor (`hermes webapp`). Desktop'taki yeni Web Access ayar ekranı, Webapp'i yerel ağınızda ya da Nous girişiyle korunan kendi adresinizde açmanızı sağlıyor. Desktop eklentileri de tarayıcı sekmesinde çalışıyor.
-- **Model sabitlemesi geçmişi silmeden kaldırılabiliyor.** `/model reset` komutu, bir sohbete sabitlenmiş modeli sohbet geçmişini kaybetmeden temizliyor.
-- **Skill'ler kilitlenebiliyor.** Bir skill'i ajanın kendi kendine değiştirmesine karşı kilitleyebiliyorsunuz; bunu Desktop'taki Capabilities ekranından yapabiliyorsunuz.
-- **Zamanlanmış işler (cron) daha kontrollü çalışıyor.** `hermes cron cancel` ile çalışan bir işi durdurabiliyorsunuz. Her iş için kaçırılan çalıştırmalarda ne yapılacağını seçebiliyorsunuz; Desktop'taki cron düzenleyicisine de bir Durdur düğmesi eklendi.
-- **Sohbet sıkıştırma önceden hazırlanabiliyor.** İsteğe bağlı `compression.prepare_ahead` ayarı, sıkıştırmayı gerektiği anda değil önceden hazırlıyor.
-- **Alt ajan (delegation) seçimleri hatırlanıyor.** `/delegation` ile yaptığınız seçimler bir sonraki oturuma taşınıyor.
-- **Güvenlik tarafında yeni seçenekler var.** Vault anahtarını isteğe bağlı olarak işletim sisteminin anahtar zincirinde (keychain) saklayabiliyorsunuz. Yeni `pre_llm_call` hook'u, bir isteği model çağrılmadan önce durdurabiliyor. Eklenti kataloğundaki `requires_hermes` şartı artık kurulumda ve güncellemede gerçekten denetleniyor.
-- **Desktop uygulamasında kullanım kolaylıkları geldi.** Grup sohbetlerini yeniden adlandırabiliyor, dağıtabiliyor, içlerinde kişileri anabiliyor ve ek yapıştırabiliyorsunuz. Her profil, içinde sohbet olmasa bile kenar çubuğunda ayrı bir bölüm olarak görünüyor.
-- **Geçiş ve entegrasyonlar genişledi.** `hermes migrate` ve kurulum, Grok Bot ve OpenBot kullanıcılarını Hermes'e taşıyabiliyor. `text_to_speech` aracında ajan ElevenLabs seslerini kendisi seçebiliyor. Telegram video notları ve Slack konu (thread) bağlamındaki emoji tepkileri destekleniyor. Paket yöneticisi yarıda kalan indirmeleri kaldığı yerden sürdürüyor.
+- **Web uygulaması geldi.** Hermes tarayıcıdan da kullanılır. Web uygulaması gateway'in kendi portundan sunulur. Masaüstündeki Web Erişimi ayarı uygulamayı yerel ağda açar. Masaüstü eklentileri tarayıcı sekmesinde de çalışır.
+- **Model sabitlemesi geçmişi silmeden kaldırılıyor.** `/model reset` bir sohbete sabitlenmiş modeli sohbet geçmişini kaybetmeden temizler.
+- **Beceriler kilitlenebiliyor.** Bir beceri, ajanın kendi kendine değiştirmesine karşı kilitlenir. Bu işlem masaüstündeki Yetenekler ekranından yapılır.
+- **Zamanlanmış işler daha kontrollü çalışıyor.** `hermes cron cancel` çalışan bir işi durdurur. Her iş için kaçırılan çalıştırmada ne yapılacağı seçilir. Masaüstündeki düzenleyiciye Durdur düğmesi eklendi.
+- **Sohbet sıkıştırma önceden hazırlanıyor.** `compression.prepare_ahead` sıkıştırmayı gerektiği anda değil önceden hazırlar.
+- **Alt ajan seçimleri hatırlanıyor.** `/delegation` ile yapılan seçimler bir sonraki oturuma taşınır.
+- **Güvenlik seçenekleri eklendi.** Kasa anahtarı isteğe bağlı olarak işletim sisteminin anahtar zincirinde saklanır. `pre_llm_call` kancası bir isteği model çağrılmadan önce durdurur.
+- **Masaüstünde kullanım kolaylıkları geldi.** Grup sohbetleri yeniden adlandırılır, dağıtılır ve içlerinde kişiler anılır. Ek yapıştırılır. Her profil, içinde sohbet olmasa bile kenar çubuğunda ayrı bir bölüm olarak görünür.
 
 ### Küçük düzeltmeler ve iyileştirmeler
 
-- **Desktop ekleri:** Native Desktop'ta her boyuttan dosya yeniden eklenebiliyor.
-- **Windows:** Hermes kapanırken tarayıcı yardımcı süreçlerini (harness daemon) yeniden düzgün kapatıyor.
-- **Bildirimler:** Uygulama arka plandayken gelen bildirimde görev çubuğundaki simge yanıp sönüyor.
-- **Hata kartları:** Desktop'taki hata kartları önem derecesini, tek bir önerilen eylemi ve kopyalanabilir ayrıntıları gösteriyor.
-- **Desktop terminali:** Her terminal sekmesi, açıldığı gateway'e bağlı kalıyor.
-- **Eklenti kataloğu:** Kataloğa çok sayıda yeni topluluk eklentisi ve tema eklendi.
+- **Masaüstü ekleri:** Yerel masaüstünde her boyuttan dosya yeniden eklenir.
+- **Windows:** Hermes kapanırken tarayıcı yardımcı süreçlerini yeniden düzgün kapatır.
+- **Bildirimler:** Uygulama arka plandayken gelen bildirimde görev çubuğundaki simge yanıp söner.
+- **Hata kartları:** Masaüstündeki hata kartları önem derecesini, tek bir önerilen eylemi ve kopyalanabilir ayrıntıları gösterir.
+- **Masaüstü terminali:** Her terminal sekmesi, açıldığı gateway'e bağlı kalır.
 
 ## Hermes v0.22.5 — 26 Ekim 2026
 
-**Kısaca:** v0.22.5 bir yama sürümü. Upstream, v0.22.4'ten bu yana birleşen yaklaşık 81 PR'ı (231 commit, 804 dosya) tek bir stabil sürümde topladı. Ayrıntılı resmî notları v0.23.0 ile birlikte yayımlayacağını söylüyor; bu yüzden aşağıdaki özet upstream'in bu sürüm için yazdığı kısa açıklamaya ve commit listesine dayanıyor.
+**Kısaca:** v0.22.5 bir yama sürümüdür. Alt ajanlar farklı arka uçlara yönlendirilir. `hermes update` daha temkinli çalışır. Masaüstü Electron 44'e yükseldi.
 
 ### Öne çıkanlar
 
-- **Nous ile oturum açma yenilendi.** Her Nous girişi artık sade cihaz girişiyle (device login) yapılıyor. Ücretsiz misafir oturumu, giriş yaptıktan sonra hesabınıza devrediliyor ve giriş sonucu kimin oturum açtığını gösteriyor. Connector'lar da sayfa açılır açılmaz misafir oturumu başlatmak yerine giriş yapmayı öneriyor.
-- **Alt ajanlar (delegation) farklı arka uçlara yönlendirilebiliyor.** Alt ajanların hangi modelde ya da hangi profilde çalışacağını bir model eşlemesi veya profil kuralıyla belirleyebiliyorsunuz; bu ayar oturum bazında değiştirilebiliyor. Desktop'a bunun için mod seçimi, model ve profil rotalarını içeren bir ayar ekranı geldi. Eklenti kataloğuna da resmî `advanced-delegation` eklentisi eklendi.
-- **Zaman pencereli planlar destekleniyor.** Kullanım hakkı belirli zaman pencerelerinde yenilenen planlar için plan göstergesi ve limit kartları eklendi. Limit dolduğunda model değiştirerek işe devam etme akışı da geldi.
-- **`hermes update` daha temkinli çalışıyor.** Güncelleyici, kendi reddettiği bir stabil sürümü artık önermiyor, bekletiyor. Windows'ta Python sürümü yeniden sabitlendiğinde (repin) `hermes update` artık eski başlatıcıda takılı kalmıyor. `.git` klasörü bozulmuş kurulumlarda duraklatılmış gateway'ler güncellemeden sonra yeniden çalışıyor.
-- **Bazı özellikler çekirdekten eklentilere taşındı.** `hermes mcp serve` (Hermes'i MCP sunucusu olarak çalıştırma), Singularity terminal arka ucu, `hermes import-agent` ve OpenClaw'dan geçiş artık çekirdekte yer almıyor; ayrı eklentiler (`mcp-serve`, `singularity`, `agent-importers`) olarak geliyor. Kurulum sırasında makinede başka bir ajan bulunursa Hermes içe aktarma eklentisini öneriyor.
-- **Desktop uygulamasında kullanım kolaylıkları geldi.** Sohbetleri kenar çubuğunda sürükleyerek sabitleyebiliyor ya da sabitlemeyi kaldırabiliyorsunuz. Eklentiler tek tıkla kuruluyor ve kurulum penceresinde seviye (tier) rozetleri görünüyor. Uygulama Electron 44'e yükseltildi; uygulama sesleri için kapatma seçeneği ve sessiz bildirim desteği de eklendi.
-- **Eklenti komutları sizden seçim isteyebiliyor.** Eklentilerin slash komutları artık kullanıcıya seçenek sunup birini seçmesini isteyebiliyor.
-- **Güvenlik güncellemeleri yapıldı.** Pillow 13'e geçildi. certifi, aiohttp, oauthlib, simple-git, vite ve başka birçok bağımlılık bilinen güvenlik açıkları nedeniyle güncellendi.
+- **Alt ajanlar farklı arka uçlara yönlendiriliyor.** Alt ajanların hangi modelde ya da hangi profilde çalışacağı bir eşleme veya profil kuralıyla belirlenir. Bu ayar oturum bazında değiştirilir. Masaüstüne mod, model ve profil seçimi eklendi.
+- **`hermes update` daha temkinli çalışıyor.** Güncelleyici, kendi reddettiği bir kararlı sürümü önermez ve bekletir. Windows'ta Python sürümü yeniden sabitlendiğinde `hermes update` eski başlatıcıda takılı kalmaz. `.git` klasörü bozulmuş kurulumlarda duraklatılmış gateway'ler güncellemeden sonra yeniden çalışır.
+- **Bazı özellikler çekirdekten eklentilere taşındı.** `hermes mcp serve`, Singularity terminal arka ucu ve `hermes import-agent` çekirdekten çıktı. Bunlar ayrı eklentiler olarak gelir. Kurulum sırasında makinede başka bir ajan bulunursa Hermes içe aktarma eklentisini önerir.
+- **Masaüstünde kullanım kolaylıkları geldi.** Sohbetler kenar çubuğunda sürüklenerek sabitlenir ya da sabitleme kaldırılır. Uygulama Electron 44'e yükseldi. Uygulama sesleri kapatılır. Sessiz bildirim desteklenir.
+- **Eklenti komutları seçim isteyebiliyor.** Eklentilerin eğik çizgi komutları kullanıcıya seçenek sunar ve birini seçtirir.
+- **Güvenlik güncellemeleri yapıldı.** Pillow 13'e geçildi. certifi, aiohttp, oauthlib, simple-git ve vite bilinen güvenlik açıkları nedeniyle güncellendi.
 
 ### Küçük düzeltmeler ve iyileştirmeler
 
-- **Sohbet:** Çalışma klasörü silinmiş bir sohbet artık "model request failed" yerine klasörün bulunamadığını açıkça söylüyor; `/compress` ve `/btw` de eksik klasörün adını veriyor.
-- **Claude:** Claude DirectSDK ile gelen uzun cevaplar artık takılma zamanlayıcısı (stall timer) yüzünden yarıda kesilmiyor.
-- **Desktop grup sohbetleri:** Hangi botun o an çalıştığı yeniden görünüyor.
-- **Yeni kurulum:** Temiz bir kurulumda karşılama akışı ve ücretsiz deneme yeniden çalışıyor.
-- **MCP:** Deneysel olarak webhook tabanlı bir MCP olay (events) istemcisi eklendi. Hermes, MCP bağlantısında kendini gerçek sürüm numarasıyla tanıtıyor.
-- **Seslendirme:** Edge TTS'te görülen 403 hatası, edge-tts 7.3.1 sürümüne geçilerek giderildi.
-- **Hız sınırı:** Hız sınırına takılıp yeniden denenen bir çağrı artık "aynı çağrı tekrarlandı" uyarısına yol açmıyor.
-- **Dashboard:** Araç seti, kanal ve terminal arka ucu seçimleri artık hedef profilin kendi ayarlarına göre doğrulanıyor.
+- **Sohbet:** Çalışma klasörü silinmiş bir sohbet klasörün bulunamadığını açıkça söyler. `/compress` ve `/btw` eksik klasörün adını verir.
+- **Masaüstü grup sohbetleri:** Hangi botun o an çalıştığı yeniden görünür.
+- **MCP:** Webhook tabanlı bir MCP olay istemcisi eklendi. Hermes, MCP bağlantısında kendini gerçek sürüm numarasıyla tanıtır.
+- **Hız sınırı:** Hız sınırına takılıp yeniden denenen bir çağrı artık aynı çağrının tekrarlandığı uyarısına yol açmaz.
+- **Dashboard:** Araç seti, kanal ve terminal arka ucu seçimleri hedef profilin kendi ayarlarına göre doğrulanır.
 <!-- airgap-changelog:end -->
 
 <!-- factory-changelog:start -->

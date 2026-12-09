@@ -7,9 +7,9 @@
 - **Hermes açık kalacak şekilde davranır.**.
 - **Önbellek kendi süresini yönetir.**.
 - **Alt ajanlar çökmeden sonra sürdürülebilir.**.
-- **MCP tek ekrandan yönetilir.**.
+- **MCP tek ekrandan yönetilir.** `/mcp` komutu veya `hermes mcp` her sunucuyu, araç anahtarını, yeniden bağlamayı ve oturum açmayı gösterir. Kopan sunucu kendiliğinden yeniden bağlanır. Hiç başlamayan sunucu giderek daha seyrek dener.
 - **Grup sohbetleri ve gelen kutusu genişledi.**.
-- **Kurulum tek soru sorar.** `hermes setup` beş ekran yerine modelin nasıl çalışacağını sorar. Ücretsiz model seçilirse hesap ve anahtar istenmez. İstenmeyen bir arka plan servisi kurulmaz.
+- **Kurulum tek soru sorar.** `hermes setup` beş ekran yerine modelin nasıl çalışacağını sorar. İstenmeyen bir arka plan servisi kurulmaz.
 
 ## Kurulum
 

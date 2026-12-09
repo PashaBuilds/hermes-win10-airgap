@@ -297,9 +297,7 @@ def main():
     ap.add_argument('--no-curated', action='store_true', help='ignore release-notes/<tag>.md (testing)')
     a = ap.parse_args()
     tag = a.tag.strip()
-    rtag = f'hermes-{tag}'
     zip_name = f'HermesAirgapBundle_{tag}_Win10_Desktop'
-    rel_url = f'https://github.com/{a.repo}/releases/tag/{rtag}'
     up_url = f'https://github.com/{UP}/releases/tag/{tag}'
     ndir = a.notes_dir or default_notes_dir()
     missing = []
@@ -352,16 +350,12 @@ def main():
         summary += '<details><summary>Upstream sürüm notları (İngilizce)</summary>\n\n' + notes + '\n\n</details>'
         source = 'fallback'
 
-    links = f'- Upstream sürüm notları: {up_url}\n'
-    if prev:
-        links += f'- Bütün değişiklikler (commit listesi): https://github.com/{UP}/compare/{prev}...{tag}\n'
     foot = ('\n\n### İndirme ve kurulum\n\n'
-            f'- **Paket:** `{zip_name}.zip` (Windows 10 x64, internetsiz kurulum). İndirme sayfası: {rel_url}\n'
+            f'- **Paket:** `{zip_name}.zip` (Windows 10 x64, internetsiz kurulum).\n'
             '- **Bütünlük:** Zip\'in yanındaki `.sha256` dosyasıyla aktarımdan sonra SHA256 değerini kontrol edebilirsiniz.\n'
             f'- **Kurulum:** Zip\'i intranetteki makinede `C:\\H4Transfer` altına açın, `{zip_name}` klasöründe önce '
             '`InstallOrUpdateHermesAirgapped.bat Pilot`, ardından `InstallOrUpdateHermesAirgapped.bat Auto CleanVenv` komutunu çalıştırın. '
-            'Kurulum önceki sürümü yedekler; sorun olursa `RollbackHermesAirgapped.bat` son kurulumu geri alır.\n'
-            + links)
+            'Kurulum önceki sürümü yedekler; sorun olursa `RollbackHermesAirgapped.bat` son kurulumu geri alır.\n')
     current = head + summary + foot
 
     pkg = ''
