@@ -212,6 +212,11 @@ def published_notes_tag(ndir: str, repo: str) -> str:
 
 
 def lookup_latest_installer(repo: str):
+    """Highest kurulum-asistani-vX.Y.Z release, including pre-releases.
+
+    The assistant ships as a pre-release. Skipping those would keep an older
+    stable tag (for example v1.0.2) after v1.0.4 is published.
+    """
     best = None
     best_ver = None
     for rel in gh_releases(repo):
