@@ -47,6 +47,21 @@ jobs:
         shell: pwsh
         run: |
           $exe = Resolve-Path installer-app/dist/HermesKurulumAsistani.exe
+          $preview = Start-Process -FilePath $exe -ArgumentList '--onizle-acik-hermes' -PassThru
+          Start-Sleep -Seconds 6
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Save-Screen([string]$path) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save($path)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          if ($preview.HasExited) { throw "dialog preview exited early with code $($preview.ExitCode)" }
+          try { Save-Screen "$PWD/installer-app/dist/smoke-acik-hermes.png" } catch { Write-Warning "dialog screenshot failed: $_" }
+          "dialog title: '$($preview.MainWindowTitle)'"
+          if (-not $preview.HasExited) { Stop-Process -Id $preview.Id -Force }
           $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 12
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
