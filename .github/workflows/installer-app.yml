@@ -82,9 +82,7 @@ jobs:
         if: always()
         with:
           name: HermesKurulumAsistani
-          path: |
-            installer-app/dist/
-            hermes-unhandled.txt
+          path: installer-app/dist/
       - name: Attach to release
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != ''
         shell: pwsh
