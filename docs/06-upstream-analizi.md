@@ -1,6 +1,22 @@
 # 6. Upstream kod analizi
 
-Yöntem, [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) kaynağındaki şu noktalara dayanıyor. Aşağıdaki satır numaraları **v0.22.4** (`4d04303818b61bf3aa09278af48356315515965b`) içindir. v0.22.2 (`d923a5eb487a17c0a68801bba9ef0f56c81040a8`) ile farklar en altta. v1.0.0 farkı bu bölümün hemen ardındadır.
+Yöntem, [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) kaynağındaki şu noktalara dayanıyor. Aşağıdaki satır numaraları **v0.22.4** (`4d04303818b61bf3aa09278af48356315515965b`) içindir. v0.22.2 (`d923a5eb487a17c0a68801bba9ef0f56c81040a8`) ile farklar en altta. v1.0.1 ve v1.0.0 farkları bu bölümün hemen ardındadır.
+
+## v1.0.1 (2026-12-11) — llama.cpp motorları ilk kullanıma alındı
+
+Kararlı etiket `v1.0.1` (`1432f26bd6df5474ce36fb3c77acf4555de283c7`). Masaüstü claim etiketi `rc.3-v1.0.1`. Uygulama adı hâlâ `Hermes Agent.exe`. MSIX tabanı hâlâ `minVersion: 10.0.22621.0`. `installContract` ve `BUNDLE.json` şeması 5 değişmedi. Kurulum Asistanı v1.0.4 bu sözleşmeyi okumaya devam eder.
+
+`scripts/bundles/native.py` içinde `_FIRST_USE_TOOLS` artık Chromium ile beş llama.cpp motorunu içerir (`llamacpp-cpu`, `llamacpp-cuda`, `llamacpp-hip`, `llamacpp-metal`, `llamacpp-vulkan`). Windows'ta `left_out = _FIRST_USE_TOOLS - _SIGNED_ON_WINDOWS` olduğu için Chromium mühürlü Windows paketine geri girer. Smart App Control imzasız Chrome for Testing indirmesini keser. llama.cpp motorları her platformda paketin dışında kalır.
+
+İndirme yolu ayrıdır. `hermes_cli/local_runtime/binaries.py` içindeki `installed_engine()` hiç indirmez. `ensure_engine()` yalnızca `POST /api/local-models/runtime/install` işinden çağrılır. Oturum açılışı ve şirket uç noktasına giden sohbet bu işi başlatmaz. Motor kurulumu model dosyasını ayrıca ister. Bu yüzden motorlar `REVIEWED_OMIT` içindedir ve `$ToolForbidden` hâlâ `llamacpp-` önekini reddeder. Dört Windows arşivinin toplamı yaklaşık 1 GB'dir (cpu 24 MB, vulkan 37 MB, rocm 300 MB, cuda motoru 224 MB ve cudart 407 MB, b12969). Mevcut zip yaklaşık 1,0 GB'dir. Workflow üst sınırı 1900 MB'dir.
+
+Chromium `OFFLINE_REINCLUDE` olarak kalır. `browser.launcher.chromium_ready()` diskte `chrome.exe` bulursa `pm.ensure` çağırmaz. `Assert-MinimalApp` bu dosyayı şart koşar.
+
+Python tekerlekleri aynı yolda kalır. `_prepare_native` hâlâ `all_extras=True` ile venv kurar. Worker bunu masaüstü payload'u için `web` ve `mcp` yapar. Ardından `stage_uv_cache` ve `prune_uv_cache_to_lock` kilit kapsamındaki önbelleği payload'a koyar. Windows'ta bu önbellek `uv-cache.hpkg` olarak paketlenir. Yorum, kilit kapsamındaki yeniden kurulumun ağ kullanmadığını yazar.
+
+`tests/check_worker.py` seçimin izin listesiyle örtüşmesini, kapanışın fazla paket çekmemesini ve `_FIRST_USE_TOOLS` kümesinin `OFFLINE_REINCLUDE | REVIEWED_OMIT` ile birebir aynı olmasını ister. Yeni bir ilk kullanım adı `REVIEW NEEDED` üretir.
+
+Aynı çalıştırmada `pnpm` dışarıda kalan yeni bir kilit paketidir. `pm/packages.py` onu `build_only` işaretler. Mühürlü kurulumda bu işaret paketi opsiyonel yapar. Yorum, arayüzün hazır geldiğini ve pnpm'in yalnızca derleme aşamasında çalıştığını yazar. Airgap zip'i hazır Electron uygulamasını taşır. pnpm izin listesine girmez.
 
 ## v1.0.0 (2026-12-08) — Chromium artık varsayılan pakette yok
 

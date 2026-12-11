@@ -17,6 +17,13 @@ llamacpp-* (local model serving), cua-driver (computer use), gh (GitHub CLI),
 bws (Bitwarden secrets), whispercpp/iron-proxy/termux/dmgbuild if present.
 optional=True packages are "installed on demand" upstream and their absence
 "never blocks PATH activation" (pm/package.py).
+
+v1.0.1 moved the llama.cpp engines into _FIRST_USE_TOOLS as well. They stay
+out of this bundle. ensure_engine() downloads one only when a person starts
+the local-engine install. installed_engine() never downloads. A chat that
+uses a company endpoint does not start that install. Model weights are a
+second download. Chromium is different: the browser tool calls pm.ensure
+before the first browser job, so Chromium stays in the payload.
 """
 from __future__ import annotations
 
@@ -33,13 +40,24 @@ BUNDLED = ("python", "uv", "node", "npm", "ffmpeg", "ripgrep", "git")
 # (browser.launcher._maybe_autoinstall_chromium -> pm.ensure("chromium")).
 # An air-gapped machine cannot do that download, so we stage the same package
 # back into the payload store. browser_runtime.chromium_executable() finds it
-# via pm.installed_package before any download. agent-browser left in v0.22.6;
-# browser_exec drives this Chromium directly.
+# via pm.installed_package before any download. On Windows v1.0.1 upstream also
+# keeps Chromium in the sealed bundle (_SIGNED_ON_WINDOWS) so the signing pass
+# can sign it. The allowlist still requires it either way. agent-browser left
+# in v0.22.6; browser_exec drives this Chromium directly.
 OFFLINE_REINCLUDE = ("chromium",)
+# v1.0.1 (perf(bundles): leave llama.cpp engines out of desktop bundles).
+# Reviewed and left out. A new _FIRST_USE_TOOLS name must be added here or to
+# OFFLINE_REINCLUDE before the factory will build.
+REVIEWED_OMIT = (
+    "llamacpp-cpu",
+    "llamacpp-cuda",
+    "llamacpp-hip",
+    "llamacpp-metal",
+    "llamacpp-vulkan",
+)
 ALLOWLIST = BUNDLED + OFFLINE_REINCLUDE
-# First-use names we have reviewed. Any other name is drift: the sealed bundle
-# would silently lose that tool, and this factory must decide whether to ship it.
-EXPECTED_FIRST_USE = frozenset({"chromium"})
+# Every upstream first-use name, classified. Equality is the drift check.
+EXPECTED_FIRST_USE = frozenset(OFFLINE_REINCLUDE) | frozenset(REVIEWED_OMIT)
 # Never allowed to be dropped: required (optional=False) runtime roots on win32.
 REQUIRED = ("python", "uv", "node", "npm", "ffmpeg", "ripgrep")
 AIRGAP_TARGET = "win32-x64"
@@ -73,14 +91,22 @@ def install_overrides(expected_venv: Path) -> tuple[list, list]:
     def minimal_bundle_package_names() -> list[str]:
         if not hasattr(native_module, "_FIRST_USE_TOOLS"):
             raise RuntimeError(
-                "Upstream no longer exposes _FIRST_USE_TOOLS; the Chromium first-use hook moved"
+                "Upstream no longer exposes _FIRST_USE_TOOLS; the first-use hook moved"
+            )
+        classified = frozenset(OFFLINE_REINCLUDE) | frozenset(REVIEWED_OMIT)
+        overlap = frozenset(OFFLINE_REINCLUDE) & frozenset(REVIEWED_OMIT)
+        leaked = [n for n in REVIEWED_OMIT if n in ALLOWLIST]
+        if overlap or classified != EXPECTED_FIRST_USE or leaked:
+            raise RuntimeError(
+                "First-use classification is inconsistent: "
+                f"reinclude={list(OFFLINE_REINCLUDE)} omit={list(REVIEWED_OMIT)}"
             )
         first_use = frozenset(native_module._FIRST_USE_TOOLS)
         if first_use != EXPECTED_FIRST_USE:
             raise RuntimeError(
                 "Upstream first-use set is "
                 f"{sorted(first_use)}; factory reviewed {sorted(EXPECTED_FIRST_USE)}. "
-                "Review the allowlist before building"
+                "Classify each name as OFFLINE_REINCLUDE or REVIEWED_OMIT before building"
             )
         full = list(original_names())
         missing = [n for n in BUNDLED if n not in full]
@@ -116,10 +142,18 @@ def install_overrides(expected_venv: Path) -> tuple[list, list]:
         dropped = [n for n in full if n not in ALLOWLIST]
         print(f"[H4.8] Desktop payload tools : {', '.join(chosen)}", flush=True)
         print(f"[H4.8] Excluded (not needed) : {', '.join(dropped) or '-'}", flush=True)
+        if set(chosen) != set(ALLOWLIST):
+            raise RuntimeError(f"Selection {chosen} does not match allowlist {list(ALLOWLIST)}")
         print(
             "[H4.8] Offline reinclude     : "
             + (", ".join(n for n in OFFLINE_REINCLUDE if n in chosen) or "-")
-            + " (upstream first-use; staged so the browser does not download)",
+            + " (staged so first use does not download)",
+            flush=True,
+        )
+        print(
+            "[H4.8] Reviewed omit         : "
+            + ", ".join(REVIEWED_OMIT)
+            + " (first-use only on a deliberate local-engine install; not shipped)",
             flush=True,
         )
         tools_used.append(chosen)

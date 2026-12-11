@@ -4,8 +4,10 @@
     python3 -I tests/check_worker.py hermes-src
 
 Prints the tool selection for win32-x64 and its dependency closure, and fails if the
-upstream hooks the worker relies on have moved. The reviewed contract is the v1.0.0
-bundle: Chromium is a first-use download upstream and is staged back for airgap.
+upstream hooks the worker relies on have moved. The reviewed contract is the v1.0.1
+bundle: Chromium is staged back so the browser does not download it. The llama.cpp
+engines are first-use downloads and stay out (REVIEWED_OMIT). Any other first-use
+name fails this check.
 Run this before building a new release.
 """
 from __future__ import annotations
@@ -39,8 +41,16 @@ def main() -> int:
     if "prepare_native(" not in inspect.getsource(desktop_prepare.prepare_in_worker):
         problems.append("desktop_prepare.prepare_in_worker no longer calls prepare_native")
 
+    reinclude = frozenset(worker.OFFLINE_REINCLUDE)
+    omitted = frozenset(worker.REVIEWED_OMIT)
+    if reinclude & omitted:
+        problems.append(f"a tool is both re-included and omitted: {sorted(reinclude & omitted)}")
+    if reinclude | omitted != frozenset(worker.EXPECTED_FIRST_USE):
+        problems.append("OFFLINE_REINCLUDE and REVIEWED_OMIT do not partition EXPECTED_FIRST_USE")
+    if omitted & set(worker.ALLOWLIST):
+        problems.append(f"reviewed omission leaked into the allowlist: {sorted(omitted & set(worker.ALLOWLIST))}")
     if not hasattr(native, "_FIRST_USE_TOOLS"):
-        problems.append("native.py no longer exposes _FIRST_USE_TOOLS (Chromium first-use hook moved)")
+        problems.append("native.py no longer exposes _FIRST_USE_TOOLS (first-use hook moved)")
     else:
         actual = frozenset(native._FIRST_USE_TOOLS)
         if actual != frozenset(worker.EXPECTED_FIRST_USE):
