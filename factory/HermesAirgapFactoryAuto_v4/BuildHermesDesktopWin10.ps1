@@ -163,8 +163,10 @@ function Assert-MinimalApp([string]$unpacked, [string]$root, [string]$tag) {
         if ($want -eq 'uv' -or $want -eq 'python') { continue }
         Require (@($toolDirs | Where-Object { $_.Name.StartsWith($want + '-', [StringComparison]::OrdinalIgnoreCase) }).Count -ge 1) "Expected tool missing from payload: $want"
     }
-    # Upstream v1.0.0 downloads Chromium on first browser use. The airgap payload
-    # must already contain chrome.exe or the intranet machine has no browser.
+    # Chromium is a first-use download when it is not already staged. v1.0.1 puts
+    # a signed copy back into the official Windows bundle and still leaves the
+    # llama.cpp engines for a deliberate local-engine install. The airgap payload
+    # must already contain chrome.exe. llama.cpp stays on $ToolForbidden.
     $chrome = @(Get-ChildItem -LiteralPath (Join-Path $agent 'tools') -Recurse -File -Filter 'chrome.exe' -ErrorAction SilentlyContinue)
     Require ($chrome.Count -ge 1) 'Bundled Chromium chrome.exe is missing. Offline browser use would have to download it.'
     $saved = @{ H = $env:HERMES_HOME; P = $env:PYTHONPATH; PH = $env:PYTHONHOME }

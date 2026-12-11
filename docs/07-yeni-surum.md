@@ -19,13 +19,13 @@ python3 -I tests/check_worker.py hermes-src
 
 Çıktıda şunları bekle:
 - **Seçim:** `selection (win32-x64)` ve `dependency closure` yalnızca izin listesindeki 8 aracı içermeli: python, uv, node, npm, ffmpeg, ripgrep, git, chromium.
-- **Chromium:** v1.0.0'dan beri upstream Chromium'u mühürlü pakete koymaz. İlk tarayıcı kullanımında indirir (`_FIRST_USE_TOOLS`). İnternetsiz makine bu indirmeyi yapamaz. Worker aynı PM paketini pakete geri koyar. Kontrol, ilk kullanım kümesinin tam olarak `{chromium}` olduğunu doğrular. Küme değişirse veya Chromium kilit dosyasından çıkarsa son satır `OK` olmaz.
+- **Chromium:** Tarayıcı aracı ilk işten önce `pm.ensure("chromium")` çağırabilir. Worker aynı PM paketini pakete geri koyar. Windows v1.0.1 resmî paketinde Chromium imzalı kopya olarak da durur (`_SIGNED_ON_WINDOWS`). İzin listesi her iki durumda da `chrome.exe` ister. Kontrol, Chromium kilit dosyasından çıkarsa veya seçim izin listesinden saparsa `OK` vermez.
 - **Sonuç:** son satır `OK` olmalı.
 - **Hata durumu:** `PROBLEM:` satırı görürsen upstream hook'larından biri değişmiş demektir. Derlemeden önce worker'ı güncelle. Kontrolü silme. Yeni beklenen kümeyi yaz ve beklenmeyen kaymayı yine hata say.
 - **Yeni paket:** `pm/lock.json`'a yeni bir paket eklendiyse "Excluded" listesinde görünür. Gerekli olup olmadığını değerlendir. Gerekliyse ALLOWLIST'e ekle. Bunu iki yerde birden yapman gerekir:
   - `helpers/desktop_minimal_worker.py`
   - `BuildHermesDesktopWin10.ps1` içindeki `$ToolAllowlist`
-- **İlk kullanıma alınan araç:** Bir araç `_FIRST_USE_TOOLS` içine taşınırsa kontrol durur. İnternetsiz kurulum o aracı hâlâ kullanacaksa `OFFLINE_REINCLUDE` ve `EXPECTED_FIRST_USE` içine al. Kullanmayacaksa beklenen kümeden çıkar ve gerekçeyi yaz.
+- **İlk kullanıma alınan araç:** `_FIRST_USE_TOOLS` kümesi `EXPECTED_FIRST_USE` ile birebir örtüşmelidir. Her adı sınıflandır. İnternetsiz kurulum o aracı kullanacaksa `OFFLINE_REINCLUDE` içine al. Kullanmayacaksa `REVIEWED_OMIT` içine al ve gerekçeyi yaz. İkisinin birleşimi beklenen kümeyi vermelidir. Sınıflandırılmamış bir ad derlemeyi durdurur. v1.0.1'de llama.cpp motorları `REVIEWED_OMIT` içindedir: indirme yalnızca yerel motor kurulumu başlayınca olur, sohbet ve şirket modeli indirmez, model dosyası ayrıca iner.
 
 ## 3. Factory'nin dayandığı dosyalarda değişiklik var mı?
 

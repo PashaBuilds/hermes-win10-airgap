@@ -11,7 +11,7 @@
 - **Bu repodaki factory'nin ürettiği paket:**
   - **~0,9 GB** büyüklüğünde tek bir ZIP.
   - Masaüstü uygulaması ve tek bir runtime içeriyor; CLI da aynı runtime'ı kullanıyor.
-  - Pakete giren araçlar: python, uv, node, npm, ffmpeg, ripgrep, git (Git Bash) ve chromium. Tarayıcı aracı `browser_exec` bu Chromium'u kullanır. v1.0.0 Chromium'u paketten çıkarıp ilk kullanımda indirtir. Bu paket onu geri koyar, çünkü intranet makinesi indiremez. Python tarafında `web` ve `mcp` eklentileri var.
+  - Pakete giren araçlar: python, uv, node, npm, ffmpeg, ripgrep, git (Git Bash) ve chromium. Tarayıcı aracı `browser_exec` bu Chromium'u kullanır. v1.0.0 Chromium'u paketten çıkarıp ilk kullanımda indirtir. Windows v1.0.1 resmî paketi imzalı Chromium'u yeniden taşır. Bu paket her iki durumda da Chromium'u içinde tutar, çünkü intranet makinesi indiremez. v1.0.1 llama.cpp motorlarını da ilk kullanıma aldı. Bu paket onları taşımaz. Sohbet ve şirket modeli motor indirmez. Yerel motor kurulumu ayrıca internet ister. Python tarafında `web` ve `mcp` eklentileri ve kilit kapsamındaki tekerlek önbelleği vardır.
   - Kurulum eski alışılmış komutla yapılıyor. Yedek alma, tam SHA256 doğrulaması, otomatik geri alma ve rollback dahil.
 
 ## Hızlı başlangıç
@@ -54,7 +54,7 @@ Kurulum betiğinin yedek alma, doğrulama ve rollback adımları aynen geçerlid
 
 | Yol | İçerik |
 |---|---|
-| [`factory/HermesAirgapFactoryAuto_v4/`](factory/HermesAirgapFactoryAuto_v4) | **Güncel factory v4.8.2.** `BuildHermesDesktopWin10.ps1` minimal masaüstü paketini üretir. `helpers/desktop_minimal_worker.py` upstream'in araç ve extras seçimini değiştirir ve v1.0.0'da paketten çıkan Chromium'u internetsiz kullanım için geri koyar. `templates/` altında intranet installer'ı, rollback ve README var. Eski v4.6 CLI-only yolu (`BuildHermesAirgapBundle.ps1`) da duruyor. |
+| [`factory/HermesAirgapFactoryAuto_v4/`](factory/HermesAirgapFactoryAuto_v4) | **Güncel factory v4.8.2.** `BuildHermesDesktopWin10.ps1` minimal masaüstü paketini üretir. `helpers/desktop_minimal_worker.py` upstream'in araç ve extras seçimini değiştirir, Chromium'u internetsiz kullanım için pakette tutar ve v1.0.1'de ilk kullanıma alınan llama.cpp motorlarını bilinçli olarak dışarıda bırakır. `templates/` altında intranet installer'ı, rollback ve README var. Eski v4.6 CLI-only yolu (`BuildHermesAirgapBundle.ps1`) da duruyor. |
 | [`pilots/cli-pilot-v1.2/`](pilots/cli-pilot-v1.2) | Üretim makinesinde mevcut kuruluma dokunmadan v0.22.2 CLI'yi test eden izole pilot. |
 | [`pilots/desktop-delta-kit-v1.0/`](pilots/desktop-delta-kit-v1.0) | MSIX'siz masaüstü uygulamasının Windows 10'da çalıştığını kanıtlayan kit. Factory tarafı payload ile karşılaştırıp yalnızca farkı (265 MB) paketler; intranet tarafı uygulamayı yeniden kurar ve doğrular. |
 | [`installer-app/`](installer-app) | **Hermes Kurulum Asistanı:** intranet PC için Türkçe, pencereli kurulum ve güncelleme sihirbazı. Paket kontrolü, kurulum ilerlemesi, şirket sertifikası ve model bağlantısı adımlarını içerir. C#/WPF ile yazıldı, .NET Framework 4.8 hedefli. |

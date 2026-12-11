@@ -112,9 +112,26 @@ static textual assertions; real Windows v4.3 run not yet independently tested.
   `_FIRST_USE_TOOLS` on every platform. The browser downloads it on first use.
   The airgap worker re-stages the same PM package (`OFFLINE_REINCLUDE`) so
   `pm.installed_package("chromium")` finds `chrome.exe` with no network.
-- `check_worker.py` fails unless the first-use set is exactly `{chromium}` and
-  the win32-x64 selection equals the allowlist. `Assert-MinimalApp` requires
-  `chrome.exe` under `tools`.
+- `check_worker.py` fails unless the first-use set matches the reviewed
+  classification and the win32-x64 selection equals the allowlist.
+  `Assert-MinimalApp` requires `chrome.exe` under `tools`.
+
+## v4.8.2 review for Hermes v1.0.1 (2026-12-11)
+- Factory version stays 4.8.2. Bundle schema 5, `legacy-auto-cleanvenv-win10-desktop`,
+  and `Hermes Agent.exe` are unchanged. Kurulum Asistanı v1.0.4 still reads this contract.
+- Claim tag `rc.3-v1.0.1` exists. Source `1432f26bd6df5474ce36fb3c77acf4555de283c7`.
+- `_FIRST_USE_TOOLS` is now chromium plus llamacpp-cpu, llamacpp-cuda, llamacpp-hip,
+  llamacpp-metal and llamacpp-vulkan. Windows keeps Chromium in the sealed bundle
+  via `_SIGNED_ON_WINDOWS`. The worker still stages Chromium when the host bundle
+  leaves it out.
+- llama.cpp engines are `REVIEWED_OMIT`. `installed_engine()` does not download.
+  `ensure_engine()` runs only from the local-engine install job. Model files are a
+  separate download. `$ToolForbidden` still rejects a `llamacpp-` directory.
+  Shipping cpu+vulkan+rocm+cuda+cudart would add about 1 GB and can cross the
+  workflow's 1900 MB zip ceiling. The v1.0.0 airgap zip already omitted them.
+- `_prepare_native` still builds the venv and packs a lock-scoped uv cache
+  (`uv-cache.hpkg` on Windows). The worker still narrows that venv to web+mcp.
+- `check_worker.py` against the v1.0.1 tree must print `OK` and the same eight tools.
 
 ## v4.8.1 (2026-10-23)
 - Real v0.22.4 build succeeded (bundled CLI "Hermes Agent v0.22.4 stable"; tools uncompressed MB:
