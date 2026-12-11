@@ -5,6 +5,27 @@
 
 Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.
 
+## Hermes v1.0.1 — 11 Aralık 2026
+
+**Kısaca:** Hermes Agent 1.0.1 bir yama sürümüdür. Upstream bu pencereyi 11 Aralık 2026 tarihinde yayımlanan notta ölçer. v1.0.0'dan bu yana yaklaşık 1.481 commit, 3.044 değişen dosya, 311 birleşmiş değişiklik ve 179 kapanan konu vardır. Ayrıntılı derlenmiş notların tamamı v1.1.0 ile gelecek. Aşağıdaki özet, resmî notta intranet kurulumunu ilgilendiren maddelerden ve paketleme kararının kaynak kaydından yazıldı.
+
+### Öne çıkanlar
+
+- **Bu pakette Chromium hazır gelir.** Tarayıcı aracı ilk işte indirme yapmaz. `browser_exec` paketteki Chromium'u kullanır. Windows resmî paketinde Chromium imzalı kopya olarak da durur. Bu airgap paketi onu payload içinde tutar. `chrome.exe` yoksa derleme durur.
+- **Yerel llama.cpp motorları bu pakette yer almaz.** Upstream, motorları masaüstü paketinin dışına aldı. İndirme, birisi yerel motor kurulumunu başlattığında olur. Sohbet, masaüstü açılışı ve şirket model sunucusuna giden istekler motor indirmez. Motor kurulumu model dosyasını da ayrıca ister. v1.0.0 paketinde de bu motorlar yoktu. Şirket içi model yolu aynı kaldı.
+- **MCP kurulumu tek durum ekranında toplanır.** Masaüstü, terminal arayüzü ve klasik komut satırı bir MCP kurulumunun durumunu aynı yerde gösterir. Kurulum kapatılabilir veya kaldırılabilir.
+- **Modeller sayfası ve kenar çubuğu sadeleşti.** Ayarlar altındaki Modeller sayfası tek yerde toplanır. Sayfada bir ajan seçici vardır. Sohbet kenar çubuğunda ince görünüm ve satır görünümü vardır. İkisi de Görünüm ayarından seçilir.
+- **Sohbet bekleme durumu o anki işi yazar.** Masaüstü sohbetindeki bekleme göstergesi, eski kare nabız yerine o anki durumu yazar.
+- **Gateway dinleyici portu sabitlenebilir.** `gateway.api_port` yerel dinleyicinin portunu sabitler. Değer 0 ise port her açılışta seçilir.
+- **Oturum listesi ve kaldığı yerden okuma hızlandı.** Terminal gateway'de oturum listesi ve devam okuması hızlandı.
+- **Python bağımlılıkları paketin içinde kalır.** Masaüstü venv'i yine `web` ve `mcp` eklentileriyle kurulur. Kilit kapsamındaki tekerlek önbelleği payload'a girer. Bu kapsamdaki yeniden kurulum ağ istemez.
+
+### Küçük düzeltmeler ve iyileştirmeler
+
+- **Yerel HTML önizlemesi kendi klasöründe kalır.** Masaüstü, yerel bir HTML önizlemesinin dosya yüklemesini o klasörle sınırlar. Başka bir sekmenin açmadığı yüklemeyi reddeder.
+- **Gönderilmemiş taslak satırı silinebilir.** Kenar çubuğundaki gönderilmemiş adsız sohbet satırı silinebilir.
+- **Kurulum Asistanı aynı kaldı.** Paket şeması, kurulum sözleşmesi ve `Hermes Agent.exe` adı değişmedi. Mevcut Hermes Kurulum Asistanı v1.0.4 bu zip'i açar. Yeni bir asistan sürümü gerekmedi.
+
 ## Hermes v1.0.0 — 8 Aralık 2026
 
 **Kısaca:** Hermes Agent 1.0.0 ilk kararlı sürümdür. Ürün resmî olarak beta döneminden çıktı. v1.0.0 büyük bir sürümdür. Upstream bu sürüme Olympus adını verdi. v0.23.0'dan bu yana yaklaşık 22.110 commit ve 5.345 birleşmiş değişiklik toplandı. Dosya değişimi yaklaşık 18.380 dosyadır. Upstream, v0.23.1 ile v0.23.6 arasındaki yama sürümlerini bu notlarda tek tek belgeler. Bu depodaki yama paketlerinin kendi Türkçe notları, sürüm açıklamasının önceki sürümler bölümünde durur. Aşağıdaki özet resmî sürüm notlarından ve Chromium kararının commit kaydından yazıldı.
