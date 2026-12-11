@@ -4,6 +4,9 @@
 #
 # - schedule: once a day; does nothing if a release for the latest stable Hermes tag exists.
 # - workflow_dispatch: optional "version" (e.g. v0.22.5); empty = latest stable release.
+# - A push of this file to main uses that same latest-stable rule. v1.0.1 keeps Chromium
+#   in the payload and classifies the llama.cpp engines as a reviewed omission in
+#   factory/HermesAirgapFactoryAuto_v4/helpers/desktop_minimal_worker.py.
 # - Existing releases/tags are never modified or replaced (release-notes.yml only rewrites the
 #   Turkish notes block and the SURUM-NOTLARI asset of an existing release).
 # - Release body starts with a Turkish summary vs the previous version, then a "Önceki sürümler"
