@@ -5,6 +5,28 @@
 
 Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.
 
+## Hermes v1.0.3 — 13 Aralık 2026
+
+**Kısaca:** Hermes Agent 1.0.3 bir yama sürümüdür. Upstream, v1.0.2'den bu yana birleşen yaklaşık 372 PR'ı bu kararlı sürümde topladı. Upstream'in kendi sürüm notu kısadır ve ayrıntılı derlenmiş notların v1.1.0 ile geleceğini söyler. Bu yüzden aşağıdaki özet, upstream notunda ve commit kayıtlarında geçen ve intranet kurulumunu ilgilendiren maddelerden yazıldı. Sesli sohbet motorları, bulut sağlayıcıları ve bulut hizmetleriyle ilgili değişiklikler internet istediği için bu notta yer almaz.
+
+### Öne çıkanlar
+
+- **Masaüstü uygulaması daha akıcı çalışır.** Kenar çubuğundaki bir tıklama artık yalnız yeri değişen satırları yeniden çizer. Değişmeyen bir kenar çubuğu yenilemesi kayıtlı sohbet listesini baştan yazmaz. Bir sohbet akarken öğe dizini bütün kaydını sürekli yeniden yazmaz. Yazma alanında her tuş vuruşu daha az iş yapar.
+- **Kod blokları daha hızlı renklendirilir.** Masaüstü, kod renklendirmesi için Shiki yerine küçük bir WebAssembly lexer kullanır.
+- **Sohbet sıkıştırma özeti önceden hazırlanır.** Hermes bir sonraki sıkıştırma (compaction) özetini artık varsayılan olarak önceden hazırlar. Elle verilen `/compress` komutu CLI, TUI ve masaüstünde bu hazır özeti kullanır. Hazır özet sohbet kapansa da korunur, `/new` ve `/reset` onu siler. Özet konuşma kaydını büyütecekse kullanılmaz.
+- **Bekleyen hedefler kendiliğinden devam eder.** `/goal` ile verilen bir hedef kullanıcıdan yanıt beklerken engelini kendisi yeniden kontrol eder. Engel kalktıysa hedef kendiliğinden devam eder. Duraklatılan bir hedefin bildirimi, devam ettirmek için `/goal resume` komutunu gösterir.
+- **Güncellenen eklentiler çalışırken yeniden yüklenir.** Bir eklenti güncellenince platform adaptörü ve dashboard API'si Hermes çalışırken yeniden yüklenir (hot-reload).
+- **Model seçim ekranında arama kutusu var.** Masaüstündeki model seçim ekranına bir arama kutusu eklendi. Listede olmayan bir metin özel model adı olarak okunur, model adı olamayacak metinler atlanır.
+- **Paket içeriği değişmedi.** Upstream uyumluluk kontrolü bu sürümde de değişiklik gerektirmedi. Chromium yine paketin içinde gelir ve tarayıcı aracı ilk kullanımda indirme yapmaz. Yerel llama.cpp motorları yine pakette yoktur. Python bağımlılıkları yine `web` ve `mcp` eklentileriyle paketin içinde kalır.
+
+### Küçük düzeltmeler ve iyileştirmeler
+
+- **Komut satırı:** Tek seferlik `hermes` çalıştırmaları yalnız oturumlar için hafif bir gateway başlatır ve sürüm bilgisini açılış yolunun dışında çözer, böylece daha hızlı başlar.
+- **`/compress` sonrası görünüm:** Masaüstü, sıkıştırmadan sonra canlı gelen yanıtı kayıtlı kopyasıyla doğru eşleştirir. Önceki yanıt kendi isteğinin altında kalır ve tekrarlanan istekler birbirine karışmaz.
+- **Hedef kontrolleri:** Engel kontrolleri belirlenen bütçe içinde kalır ve daha yeni bir hedefi hiçbir zaman geri almaz.
+- **Windows mağaza uygulaması uyarısı:** Upstream notundaki mağaza uygulaması güncelleme uyarısı bu paketi ilgilendirmez, çünkü airgap paketi zip ve kurulum betiğiyle kurulur.
+- **Kurulum Asistanı aynı kaldı.** Paket şeması, kurulum sözleşmesi ve `Hermes Agent.exe` adı değişmedi. Mevcut Hermes Kurulum Asistanı v1.0.4 bu zip'i açar. Yeni bir asistan sürümü gerekmedi.
+
 ## Hermes v1.0.2 — 11 Aralık 2026
 
 **Kısaca:** Hermes Agent 1.0.2 bir yama sürümüdür. v1.0.1'den bu yana yaklaşık 57 commit vardır. Değişikliklerin çoğu masaüstünde sohbetler arası geçişte, komut satırındaki yanıt kaydırmada ve `hermes import` ile yedekten geri yüklemede toplanır. Paketin dayandığı upstream derleme dosyaları değişmedi, bu yüzden paket içeriği v1.0.1 ile aynı kurala göre hazırlandı. Aşağıdaki özet, upstream commit kayıtlarında intranet kurulumunu ilgilendiren maddelerden yazıldı.
