@@ -5,6 +5,28 @@
 
 Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.
 
+## Hermes v1.0.5 — 16 Aralık 2026
+
+**Kısaca:** Hermes Agent 1.0.5 bir yama sürümüdür. Upstream'in kendi notuna göre v1.0.4'ten bu yana birleşen 358 PR'ı (birleştirme dışı 1.413 commit) bu kararlı sürümde topladı. Upstream notu yine kısadır ve ayrıntılı derlenmiş notların v1.1.0 ile geleceğini söyler. Bu yüzden aşağıdaki özet, upstream notunda ve commit kayıtlarında geçen ve intranet kurulumunu ilgilendiren maddelerden yazıldı. Hermes Cloud, bulut video ve görsel üretimi, sesli sohbet, abonelik kotaları ve eklenti kataloğuna eklenen yeni girişler internet istediği için bu notta yer almaz.
+
+### Öne çıkanlar
+
+- **Uzun sohbet en yeni yanıtı ekranda tutar.** Önceden uzun bir sohbette bir tur bitince görünüm yukarıda kalabiliyor, en yeni yanıt ekranın yüzlerce piksel altına kayıyordu. Artık sohbet en alttaki yanıtı izlemeye devam eder. Yukarı kaydırarak eski bir yeri okumak yine mümkündür, görünüm o zaman yerinde kalır.
+- **Yeni bir rutin duraklatılmış olarak kaydedilebilir.** Masaüstündeki rutin penceresinde rutini duraklatılmış kaydetme seçeneği var. Rutin sayfası açılır, rutin ancak Resume ile çalışmaya başlar. Böylece zamanı yakın bir rutin, siz bakmadan çalışmaz.
+- **Markdown önizlemesinde Export menüsü.** Masaüstünde açılan bir `.md` önizlemesi Markdown, Word ve PDF olarak dışa aktarılabilir. Menü önce Hermes'in çalıştığı bilgisayarın hangi biçimleri yazabildiğini sorar. Yazamadığı biçim, nedeniyle birlikte gri görünür (ör. LibreOffice yoksa). Paket LibreOffice içermez.
+- **Uzak makinede kapatma ve yeniden başlatma onay ister.** `ssh` ile uzak bir makineye gönderilen kapatma ya da yeniden başlatma komutu (ör. `ssh pc 'sudo systemctl poweroff'`) önceden onay sorulmadan çalışıyordu. Artık yerel kapatma kurallarıyla aynı şekilde onay ister.
+- **Kayıtlı SSH makineleri.** Yeni `hermes machines` komutu SSH makinelerini ekler, listeler ve dener. Masaüstünde Settings → Machines altında da görünürler. Ajana erişim izni verilen makinede ajan araç çalıştırabilir.
+- **Paket içeriği değişmedi.** Upstream uyumluluk kontrolü bu sürümde de değişiklik gerektirmedi. Paketteki araçların sürümleri v1.0.4 ile aynıdır. Chromium yine paketin içinde gelir ve tarayıcı aracı ilk kullanımda indirme yapmaz. Yerel llama.cpp motorları yine pakette yoktur. Python bağımlılıkları yine `web` ve `mcp` eklentileriyle paketin içinde kalır.
+
+### Küçük düzeltmeler ve iyileştirmeler
+
+- **Kenar menüsü ayarı:** Settings → Appearance altına yeni bir anahtar geldi. Kapatılınca imleç pencere kenarında durduğunda gizli yan panel kendiliğinden açılmaz. Varsayılanı açıktır. Kısayollar ve başlık çubuğu düğmeleri eskisi gibi çalışır.
+- **Tamamlanma sesi:** Bir tur bitince çalan sesin düzeyi artık ayarlanabilir ve kaydedilir. Varsayılan düzey eskisiyle aynıdır.
+- **Sağ tık menüsü:** Masaüstündeki sağ tık menülerinde güncelleme olsun olmasın her zaman duran "Update Hermes" satırı kaldırıldı. Bu paket zip ve kurulum betiğiyle güncellendiği için bu satırın burada bir işlevi yoktu.
+- **Eklentiler ve otomatik incelemeler:** Python eklentileri yeni bir kancayla otomatik arka plan incelemesinde beceri düzenlemelerini atlatabilir. Bu kanca kullanan bir eklenti kurulmadıkça davranış değişmez.
+- **Ayar şeması değişmedi.** Ayar şeması 59'da kaldı. Kurulum betiği `hermes config migrate` adımını eskisi gibi çalıştırır.
+- **Kurulum Asistanı aynı kaldı.** Paket şeması, kurulum sözleşmesi ve `Hermes Agent.exe` adı değişmedi. Mevcut Hermes Kurulum Asistanı v1.0.4 bu zip'i açar. Yeni bir asistan sürümü gerekmedi.
+
 ## Hermes v1.0.4 — 15 Aralık 2026
 
 **Kısaca:** Hermes Agent 1.0.4 bir yama sürümüdür. Upstream, v1.0.3'ten bu yana birleşen yaklaşık 146 PR'ı (480 commit) bu kararlı sürümde topladı. Upstream'in kendi sürüm notu kısadır ve ayrıntılı derlenmiş notların v1.1.0 ile geleceğini söyler. Bu yüzden aşağıdaki özet, upstream notunda ve commit kayıtlarında geçen ve intranet kurulumunu ilgilendiren maddelerden yazıldı. Sesli sohbet, dikte, bulut sağlayıcılarına giriş ve bulut hizmetleriyle ilgili değişiklikler internet istediği için bu notta yer almaz.
