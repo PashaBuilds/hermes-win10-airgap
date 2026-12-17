@@ -2,12 +2,12 @@
 
 ## Bu sürümde öne çıkanlar
 
-- **Uzun sohbet en yeni yanıtı ekranda tutar.**.
+- **Uzun sohbet en yeni yanıtı ekranda tutar.** Önceden uzun bir sohbette bir tur bitince görünüm yukarıda kalabiliyor, en yeni yanıt ekranın yüzlerce piksel altına kayıyordu. Artık sohbet en alttaki yanıtı izlemeye devam eder.
 - **Yeni bir rutin duraklatılmış olarak kaydedilebilir.** Masaüstündeki rutin penceresinde rutini duraklatılmış kaydetme seçeneği var. Rutin sayfası açılır, rutin ancak Resume ile çalışmaya başlar. Böylece zamanı yakın bir rutin, siz bakmadan çalışmaz.
-- **Markdown önizlemesinde Export menüsü.**.
+- **Markdown önizlemesinde Export menüsü.** Masaüstünde açılan bir `.md` önizlemesi Markdown, Word ve PDF olarak dışa aktarılabilir. Menü önce Hermes'in çalıştığı bilgisayarın hangi biçimleri yazabildiğini sorar.
 - **Uzak makinede kapatma ve yeniden başlatma onay ister.** `ssh` ile uzak bir makineye gönderilen kapatma ya da yeniden başlatma komutu (ör. `ssh pc 'sudo systemctl poweroff'`) önceden onay sorulmadan çalışıyordu. Artık yerel kapatma kurallarıyla aynı şekilde onay ister.
 - **Kayıtlı SSH makineleri.** Yeni `hermes machines` komutu SSH makinelerini ekler, listeler ve dener. Masaüstünde Settings → Machines altında da görünürler. Ajana erişim izni verilen makinede ajan araç çalıştırabilir.
-- **Paket içeriği değişmedi.**.
+- **Paket içeriği değişmedi.** Upstream uyumluluk kontrolü bu sürümde de değişiklik gerektirmedi. Paketteki araçların sürümleri v1.0.4 ile aynıdır. Chromium yine paketin içinde gelir ve tarayıcı aracı ilk kullanımda indirme yapmaz. Yerel llama.cpp motorları yine pakette yoktur.
 
 ## Kurulum
 

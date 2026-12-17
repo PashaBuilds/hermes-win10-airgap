@@ -275,17 +275,45 @@ def _bullets_from(body: str) -> list[str]:
     return [b for b in bullets if b]
 
 
+SENTENCE_END = re.compile(r'[.!?](?=\s|$)')
+
+
+def _whole_sentences(text: str, limit: int) -> str:
+    """Longest prefix of whole sentences that fits in limit characters.
+
+    A full stop inside parentheses, e.g. "(ör. LibreOffice yoksa)", is not a
+    sentence end, so the cut never leaves an unclosed parenthesis.
+    """
+    best = ''
+    for m in SENTENCE_END.finditer(text):
+        end = m.end()
+        if end > limit:
+            break
+        prefix = text[:end]
+        if prefix.count('(') != prefix.count(')'):
+            continue
+        best = prefix
+    return best.strip()
+
+
 def trim_bullet(bullet: str) -> str:
-    """Collapse wrapping and keep a short, deterministic form of one list item."""
+    """Collapse wrapping and keep a short, deterministic form of one list item.
+
+    A long "- **Başlık.** Açıklama" item keeps its title and as many whole
+    sentences of the explanation as fit; it never ends in a bare "**.".
+    """
     text = re.sub(r'\s+', ' ', bullet).strip()
     if len(text) <= MAX_BULLET_CHARS:
         return text
     m = BOLD_LEAD.match(text)
     if m:
         title = m.group(1).rstrip()
-        if not title.endswith('.'):
-            title += '.'
-        return title
+        rest = m.group(2).strip()
+        if not re.search(r'[.!?:]\*\*$', title):
+            title = title[:-2].rstrip() + '.**'
+        room = MAX_BULLET_CHARS - len(title) - 1
+        lead = _whole_sentences(rest, room) if room > 0 else ''
+        return f'{title} {lead}' if lead else title
     # First sentence, otherwise a hard cap at a word boundary.
     cut = re.match(r'^(.{1,' + str(MAX_BULLET_CHARS) + r'}?[.!?])(\s|$)', text)
     if cut:
@@ -569,6 +597,23 @@ def self_test() -> int:
         raise SystemExit('self-test: trimmed bullet lost its title: ' + got[1])
     if 'Bu cümle kısa maddede kalır.' not in got[0]:
         raise SystemExit('self-test: short bullet was over-trimmed: ' + got[0])
+    for b in got:
+        if b.endswith('**.'):
+            raise SystemExit('self-test: bullet ends in a bare "**.": ' + b)
+
+    long_bullet = (
+        '- **Export menüsü.** Önizleme Markdown, Word ve PDF olarak dışa aktarılabilir. '
+        'Yazamadığı biçim gri görünür (ör. LibreOffice yoksa). '
+        + ('Bu cümle tavanı aşar ve düşer ' * 12).strip() + '.'
+    )
+    lb = trim_bullet(long_bullet)
+    if not lb.startswith('- **Export menüsü.** Önizleme Markdown'):
+        raise SystemExit('self-test: long bullet lost its explanation: ' + lb)
+    if not lb.endswith('(ör. LibreOffice yoksa).') or 'tavanı' in lb or len(lb) > MAX_BULLET_CHARS:
+        raise SystemExit('self-test: long bullet cut at the wrong place: ' + lb)
+    no_dot = trim_bullet('- **Başlıkta nokta yok** ' + ('uzun ' * 70).strip())
+    if no_dot != '- **Başlıkta nokta yok.**':
+        raise SystemExit('self-test: title-only bullet malformed: ' + no_dot)
 
     fallback_notes = (
         '### İndirme ve kurulum\n'
