@@ -4,8 +4,9 @@
 # same release). Does not build, upload or delete the airgap zip; the package part of the
 # release body is kept as is. Use after editing release-notes/<tag>.md or the notes script.
 #
-# - push to main: runs by itself when release-notes/vX.Y.Z.md (or this file) changes, for the
-#   highest version whose notes changed in the push (else the newest notes file). It does nothing
+# - push to main: runs by itself when release-notes/vX.Y.Z.md, the notes or gitlab-paketi
+#   scripts (or this file) change, for the highest version whose notes changed in the push (else
+#   the newest notes file), so a script fix also refreshes the newest release's assets. It does nothing
 #   when hermes-<tag> is not released yet, because the release run then uses the curated notes.
 #   This exists because the integration token used for repo upkeep cannot send workflow_dispatch.
 name: Release notes (Turkish summary only)
@@ -15,6 +16,9 @@ on:
     branches: [main]
     paths:
       - 'release-notes/v*.md'
+      - '.github/scripts/release_notes.py'
+      - '.github/scripts/gitlab_paketi.py'
+      - '.github/scripts/gitlab_paketi_readme.md.tpl'
       - '.github/workflows/release-notes.yml'
   workflow_dispatch:
     inputs:
