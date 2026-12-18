@@ -31,6 +31,12 @@ BODY_SOFT_LIMIT = 110_000
 KEEP_EXPANDED = 3
 
 
+
+# Install step shown in the release body's package section: the wizard, not the .bat files.
+INSTALL_PKG = ('**Kurulum (intranet)**\n'
+               '`HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i kendiliğinden seçer '
+               've kurulumu ekrandan yürütür. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.')
+
 def log(msg):
     print(f'[release_notes] {msg}', file=sys.stderr, flush=True)
 
@@ -353,9 +359,9 @@ def main():
     foot = ('\n\n### İndirme ve kurulum\n\n'
             f'- **Paket:** `{zip_name}.zip` (Windows 10 x64, internetsiz kurulum).\n'
             '- **Bütünlük:** Zip\'in yanındaki `.sha256` dosyasıyla aktarımdan sonra SHA256 değerini kontrol edebilirsiniz.\n'
-            f'- **Kurulum:** Zip\'i intranetteki makinede `C:\\H4Transfer` altına açın, `{zip_name}` klasöründe önce '
-            '`InstallOrUpdateHermesAirgapped.bat Pilot`, ardından `InstallOrUpdateHermesAirgapped.bat Auto CleanVenv` komutunu çalıştırın. '
-            'Kurulum önceki sürümü yedekler; sorun olursa `RollbackHermesAirgapped.bat` son kurulumu geri alır.\n')
+            '- **Kurulum:** `HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i '
+            'kendiliğinden seçer, kurulu sürümü ve paket sürümünü yan yana gösterir ve kurulumu ekrandan yürütür. Kurulum önceki sürümü '
+            've ayarları yedekler; sorun olursa asistanın özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.\n')
     current = head + summary + foot
 
     pkg = ''
@@ -363,6 +369,7 @@ def main():
         pkg = open(a.package_notes, encoding='utf-8').read()
         pkg = re.sub(re.escape(START) + r'.*?' + re.escape(END), '', pkg, flags=re.S)
         pkg = re.sub(r'^\s*(---\s*)?(## Paket bilgileri\s*)?', '', pkg).strip()
+        pkg = re.sub(r'\*\*Kurulum \(intranet\)\*\*\s*\n```bat\n.*?\n```', INSTALL_PKG, pkg, flags=re.S)
 
     prev_md = previous_versions_section(tag, ndir, dates, a.repo, len(current), len(pkg) + 40, missing)
     full = current + (('\n\n' + prev_md) if prev_md else '')

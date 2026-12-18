@@ -309,7 +309,6 @@ Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. 
 
 - **Paket:** `HermesAirgapBundle_v0.23.0_Win10_Desktop.zip` dosyası Windows 10 x64 için internetsiz kurulum paketidir.
 - **Bütünlük:** Zip'in yanındaki `.sha256` dosyasıyla aktarımdan sonra SHA256 değerini kontrol edebilirsiniz.
-- **Kurulum:** Zip'i `C:\H4Transfer` altına açın. Klasörde önce `InstallOrUpdateHermesAirgapped.bat Pilot`, ardından `InstallOrUpdateHermesAirgapped.bat Auto CleanVenv` çalıştırın.
 
 ## Hermes v0.22.7 — 4 Kasım 2026
 
