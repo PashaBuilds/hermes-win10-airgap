@@ -5,8 +5,9 @@
 # release body is kept as is. Use after editing release-notes/<tag>.md or the notes script.
 #
 # - push to main: runs by itself when release-notes/vX.Y.Z.md, the notes or gitlab-paketi
-#   scripts (or this file) change, for the highest version whose notes changed in the push (else
-#   the newest notes file), so a script fix also refreshes the newest release's assets. It does nothing
+#   scripts (or this file) change. A script or workflow change refreshes the newest notes file's
+#   release; otherwise it runs for the highest version whose notes changed in the push. Only the
+#   newest release's run commits gitlab-paketi/ back to main. It does nothing
 #   when hermes-<tag> is not released yet, because the release run then uses the curated notes.
 #   This exists because the integration token used for repo upkeep cannot send workflow_dispatch.
 name: Release notes (Turkish summary only)
@@ -56,15 +57,21 @@ jobs:
         run: |
           set -euo pipefail
           tag=''
+          newest="$(ls release-notes | sed -nE 's#^(v[0-9]+\.[0-9]+\.[0-9]+)\.md$#\1#p' | sort -V | tail -n 1)"
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then
             tag="$(echo "$INPUT_TAG" | tr -d '[:space:]')"
           else
+            # A change to the scripts or this file refreshes the newest release, even when the same
+            # push also edits an older note; otherwise the highest version whose note changed.
             if [ -n "${BEFORE:-}" ] && [ "$BEFORE" != '0000000000000000000000000000000000000000' ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-              tag="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- 'release-notes/v*.md' \
-                | sed -nE 's#^release-notes/(v[0-9]+\.[0-9]+\.[0-9]+)\.md$#\1#p' | sort -V | tail -n 1)"
+              changed="$(git diff --name-only "$BEFORE" "$GITHUB_SHA")"
+              if ! echo "$changed" | grep -qE '^\.github/(scripts/(release_notes\.py|gitlab_paketi\.py|gitlab_paketi_readme\.md\.tpl)|workflows/release-notes\.yml)$'; then
+                tag="$(echo "$changed" | sed -nE 's#^release-notes/(v[0-9]+\.[0-9]+\.[0-9]+)\.md$#\1#p' | sort -V | tail -n 1)"
+              fi
             fi
             if [ -z "$tag" ]; then
-              tag="$(ls release-notes | sed -nE 's#^(v[0-9]+\.[0-9]+\.[0-9]+)\.md$#\1#p' | sort -V | tail -n 1)"
+              tag="$newest"
             fi
           fi
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Stable tag expected, got '$tag'"; exit 1; }
@@ -126,11 +133,16 @@ jobs:
       - name: Commit updated CHANGELOG.md and gitlab-paketi
         if: steps.tag.outputs.skip != 'true' && github.event.inputs.dry_run != 'true' && github.ref == 'refs/heads/main'
         continue-on-error: true
+        env:
+          NEWEST: ${{ steps.tag.outputs.newest }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add --all -- CHANGELOG.md gitlab-paketi
+          # gitlab-paketi/ on main always holds the newest release; an older tag's run only
+          # refreshes CHANGELOG.md here (its own gitlab-paketi zip is still on its release).
+          git add --all -- CHANGELOG.md
+          if [ "$TAG" = "$NEWEST" ]; then git add --all -- gitlab-paketi; else echo "hermes-$TAG is not the newest release; gitlab-paketi left as is"; fi
           if git diff --cached --quiet; then echo 'CHANGELOG.md and gitlab-paketi unchanged'; exit 0; fi
           git commit -m "docs: airgap CHANGELOG and gitlab-paketi $TAG"
           git push origin HEAD:main
