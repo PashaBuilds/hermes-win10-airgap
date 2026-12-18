@@ -5,6 +5,26 @@
 
 Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.
 
+## Hermes v1.0.7 — 18 Aralık 2026
+
+**Kısaca:** Hermes Agent 1.0.7 bir yama sürümüdür. Upstream'in kendi notuna göre v1.0.6'dan bu yana 925 dosyada birleştirme dışı 398 commit ve birleşmiş 148 PR içerir. Upstream notu yine kısadır ve ayrıntılı derlenmiş notların v1.1.0 ile geleceğini söyler. Bu yüzden aşağıdaki özet, upstream notunda ve commit kayıtlarında geçen ve intranet kurulumunu ilgilendiren maddelerden yazıldı. Hermes Cloud, Portal ve bulut model sağlayıcılarına özel değişiklikler internet istediği için bu notta yer almaz.
+
+### Öne çıkanlar
+
+- **Bir sonraki mesaj önerisi (yeni).** Masaüstü, TUI ve komut satırı oturumlarında Hermes her yanıttan sonra kullanıcının yazacağı bir sonraki mesajı tahmin eder ve boş giriş kutusunda soluk metin olarak gösterir. Tab ya da Sağ ok öneriyi düzenlenebilir bir taslak olarak doldurur, Esc bir sonraki yanıta kadar kapatır. Kullanıcı adına hiçbir şey gönderilmez. Tahmin, oturumun kendi modeline giden ek bir istektir. Upstream'e göre model sunucusu son yanıtta önbellek okuması ya da yazması bildirmediyse bu istek yapılmaz. Şirket model sunucularının bunu bildirip bildirmediği bu pakette denenmedi. Ek isteği tamamen kapatmak için `config.yaml` içinde `display.prompt_suggestions: false` yazılır. Masaüstünde Ayarlar'ın Görünüm bölümünde soluk metni gizleyen ayrı bir anahtar da vardır.
+- **Windows'ta bağlantı dosyaları yalnızca sahibine açık.** Masaüstünün gateway bağlantılarını ve bağlantı belirteçlerini sakladığı dosyalar Windows'ta yalnızca o kullanıcının erişebileceği dosya izinleriyle (DACL) yazılır. Daha önce Windows'ta bu dosyalar bulundukları klasörün izinlerini devralıyordu.
+- **413 hatasından sonra oturum korunur.** v1.0.6'daki düzeltmenin devamıdır. Model sunucusu isteği boyut sınırı yüzünden (HTTP 413) reddettiğinde sohbeti sıkıştırma adımı yarıda kalsa ya da zaman aşımına uğrasa da Hermes artık yeni bir oturum açmaz. Durdur düğmesi görsel küçültme denemelerini de bitirir, arkadan bir istek daha gitmez.
+- **Yanıt sürerken sohbetten dal açılabilir.** Bir yanıt devam ederken sohbeti dallandırmak artık reddedilmez. Yeni dal, son tamamlanmış yanıta kadar olan geçmişi alır.
+- **Masaüstü daha akıcı.** Pencere açılırken artık bir an beyaz ekran görünmez. Sohbet açarken ve oturumlar arasında geçerken arayüzün gereksiz yere yeniden yerleşim hesaplaması kaldırıldı.
+- **Paket içeriği.** Upstream uyumluluk kontrolü bu sürümde de değişiklik gerektirmedi. Paketteki Node.js 26.12.1'den 26.15.1'e yükseldi. Upstream bu yükseltmeyi Node.js'nin `JSON.parse` bellek bozulması güvenlik düzeltmesi için yaptı. Diğer araçların sürümleri v1.0.6 ile aynıdır. Chromium yine paketin içinde gelir ve tarayıcı aracı ilk kullanımda indirme yapmaz. Yerel llama.cpp motorları yine pakette yoktur. Python bağımlılıkları yine `web` ve `mcp` eklentileriyle paketin içinde kalır.
+
+### Küçük düzeltmeler ve iyileştirmeler
+
+- **Yapıştırılan dosyalar:** Masaüstünde yapıştırılan dosyalar hazırlanması bitene kadar taslakla birlikte kalır. Yapıştırılan video dosyaları artık kaybolmaz ve açık olan sohbete eklenir.
+- **Arayüz:** Sohbetin sonunda "en alta in" düğmesinin dokunmatik yüzeyde bir an görünüp kaybolması giderildi. Başka sekmeye geçildiğinde açık kalan model seçici menüsü artık ekranın sol üstüne kaymaz. Kenar çubuğundaki sohbet sayıları gizli oturumları saymaz.
+- **Ayar şeması değişmedi.** Ayar şeması 59'da kaldı. Kurulum betiği `hermes config migrate` adımını eskisi gibi çalıştırır.
+- **Kurulum Asistanı aynı kaldı.** Paket şeması, kurulum sözleşmesi ve `Hermes Agent.exe` adı değişmedi. Mevcut Hermes Kurulum Asistanı v1.0.4 bu zip'i açar. Yeni bir asistan sürümü gerekmedi.
+
 ## Hermes v1.0.6 — 17 Aralık 2026
 
 **Kısaca:** Hermes Agent 1.0.6 bir yama sürümüdür. Upstream'in kendi notuna göre v1.0.5'ten bu yana 511 dosyada birleştirme dışı 246 commit içerir. Upstream notu yine kısadır ve ayrıntılı derlenmiş notların v1.1.0 ile geleceğini söyler. Bu yüzden aşağıdaki özet, upstream notunda ve commit kayıtlarında geçen ve intranet kurulumunu ilgilendiren maddelerden yazıldı. Upstream notunun ana maddesi olan Hermes Cloud mobil bildirim düzeltmesi ile bulut model sağlayıcılarına özel değişiklikler internet istediği için bu notta yer almaz.
