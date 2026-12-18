@@ -224,12 +224,7 @@ jobs:
           - Upstream uyumluluk kontrolü (``tests/check_worker.py``) OK.
 
           **Kurulum (intranet)**
-          ``````bat
-          cd /d C:\H4Transfer && tar -xf $name.zip
-          cd $name
-          InstallOrUpdateHermesAirgapped.bat Pilot
-          InstallOrUpdateHermesAirgapped.bat Auto CleanVenv
-          ``````
+          ``HermesKurulumAsistani.exe`` dosyasını zip'in yanına koyup çalıştırın. Asistan aynı klasördeki zip'i kendiliğinden seçer ve kurulumu ekrandan yürütür. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.
           Not: Paket upstream imzası olmadan gelir; SHA256 yalnızca aktarım bütünlüğünü kanıtlar.
           "@
           $notes = ($notes -split "`n" | ForEach-Object { $_ -replace '^          ', '' }) -join "`n"
