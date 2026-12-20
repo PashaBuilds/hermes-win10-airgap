@@ -5,6 +5,27 @@
 
 Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.
 
+## Hermes v1.0.8 — 20 Aralık 2026
+
+**Kısaca:** Hermes Agent 1.0.8 bir yama sürümüdür. Upstream'in kendi notuna göre v1.0.7'den bu yana 2.159 dosyada birleştirme dışı 2.058 commit ve birleşmiş 416 PR içerir. Upstream notu yine kısadır ve ayrıntılı derlenmiş notların v1.1.0 ile geleceğini söyler. Bu yüzden aşağıdaki özet, upstream notunda ve commit kayıtlarında geçen ve intranet kurulumunu ilgilendiren maddelerden yazıldı. Hermes Cloud, Microsoft Store, Docker ve eklenti kataloğuna eklenen yeni girişler internet istediği için bu notta yer almaz.
+
+### Öne çıkanlar
+
+- **Dil sunucuları artık varsayılan olarak kapalı (ayar şeması 60).** Hermes'in kod düzenlerken arkada çalıştırdığı dil sunucuları (LSP) yeni kurulumlarda kapalı gelir. Güncelleme sırasında ayar şeması 59'dan 60'a geçer ve bu geçiş dil sunucularını daha önce açık olsalar da bir kez kapatır, otomatik indirmeyi de elle indirmeye çevirir. Kurulu sunucu dosyaları ve sunucu ayarları silinmez. Yeniden açmak için `hermes config set lsp.enabled true` yazılır ve Hermes yeniden başlatılır. Açıkken de Hermes ev klasörünü, Hermes'in kendi klasörünü, önbelleğini ve ortak geçici çalışma klasörünü dizinlemez.
+- **Hedefler masaüstünde yerinde düzenlenir.** `/goal` ile verilen bir hedef masaüstünde yeni bir tur başlatmadan düzenlenebilir. Hedef düğmeleri hedef kartının üzerine taşındı ve hedef metni birden çok satırla yazılabilir. Masaüstünde Durdur, Esc ya da `/stop` çalışan hedefi duraklatır. Duraklatıp devam ettirince hedefin kullanılmamış turları korunur.
+- **Eski bir mesaja alıntıyla yanıt.** Masaüstünde sohbetteki eski bir mesajın üzerine gelip ona yanıt verilebilir. Mesajdan seçilen bir parça alıntı olarak eklenir. Bekleyen yanıt yazma kutusunun üstünde görünür ve Esc ile vazgeçilir.
+- **Sıkıştırma için isteğe bağlı kesin süre sınırı.** Yerel bir model sunucusu uzun bir sohbeti okurken ilerleme bildirdikçe sıkıştırmanın süresi uzayabiliyordu. `config.yaml` içinde `compression.context_hard_ceiling_seconds` ayarı sıkıştırmanın en fazla ne kadar süreceğini saniye olarak belirler. Varsayılan değer 0'dır, yani sınır kapalıdır.
+- **Zamanlanmış görevler, webhook'lar ve kabuk kancaları.** Zamanlanmış bir göreve `hermes cron create` ya da `hermes cron edit` komutunda `--jitter-seconds N` verilirse her çalıştırma 0 ile N saniye arasında rastgele bir süre bekleyip başlar (en fazla 3600). Aynı anda başlayan görevler model sunucusuna aynı saniyede yüklenmez. Bir göreve bağlı webhook yolu isteğe bağlı olarak farklı olayları kuyruğa alıp tek çalıştırmada birlikte işleyebilir (`hermes webhook pending` ve `hermes webhook flush`). `async_rewake: true` ile tanımlanan bir kabuk kancası arkada çalışır ve 2 koduyla bittiğinde boşta bekleyen oturumu uyandırır. Bu ayarların hiçbiri varsayılan olarak açık değildir.
+- **Paket içeriği.** Upstream uyumluluk kontrolü bu sürümde de değişiklik gerektirmedi. Paketteki araçların sürümleri v1.0.7 ile aynıdır. Chromium yine paketin içinde gelir ve tarayıcı aracı ilk kullanımda indirme yapmaz. Yerel llama.cpp motorları yine pakette yoktur. Python bağımlılıkları yine `web` ve `mcp` eklentileriyle paketin içinde kalır.
+
+### Küçük düzeltmeler ve iyileştirmeler
+
+- **Hız:** Komut satırında akan yanıt her parçada baştan kopyalanmaz. Oturum aramasında ve sıkıştırılmış sohbetleri devam ettirmede gereksiz okumalar kaldırıldı.
+- **Bağlantı kopunca:** Masaüstünde bağlantı yeniden kurulurken ya da sohbet yüklenirken Enter'ın neden çalışmadığı yazma kutusunda gösterilir ve mesaj silinmez. Bağlantı geri gelirken gönderilen mesajlar ve yanıtlar sohbette kalır. Tarayıcı depolaması dolduğunda sohbet ve kuyruk güncellemeleri çalışmaya devam eder.
+- **Görünüm:** Kurulumda ve Ayarlar'ın Görünüm bölümünde özel bir vurgu rengi önizlenip kaydedilebilir. Arka plan görseli ve küçük resimler seçilen vurgu rengiyle renklendirilir.
+- **Ayar şeması değişti.** Ayar şeması 59'dan 60'a çıktı. Kurulum betiği `hermes config migrate` adımını eskisi gibi kendisi çalıştırır, elle bir şey yapılmaz.
+- **Kurulum Asistanı aynı kaldı.** Paket şeması, kurulum sözleşmesi ve `Hermes Agent.exe` adı değişmedi. Mevcut Hermes Kurulum Asistanı v1.0.4 bu zip'i açar. Yeni bir asistan sürümü gerekmedi.
+
 ## Hermes v1.0.7 — 18 Aralık 2026
 
 **Kısaca:** Hermes Agent 1.0.7 bir yama sürümüdür. Upstream'in kendi notuna göre v1.0.6'dan bu yana 925 dosyada birleştirme dışı 398 commit ve birleşmiş 148 PR içerir. Upstream notu yine kısadır ve ayrıntılı derlenmiş notların v1.1.0 ile geleceğini söyler. Bu yüzden aşağıdaki özet, upstream notunda ve commit kayıtlarında geçen ve intranet kurulumunu ilgilendiren maddelerden yazıldı. Hermes Cloud, Portal ve bulut model sağlayıcılarına özel değişiklikler internet istediği için bu notta yer almaz.
