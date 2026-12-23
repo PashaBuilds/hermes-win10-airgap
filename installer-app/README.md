@@ -69,7 +69,7 @@ Model listesi alınamazsa asistan nedenini Türkçe açıklar: yanlış anahtar 
 
 ## Gereksinimler
 
-- Windows 10 1903+ (LTSC 2021 / 19044 dahil) ya da Windows 11. Bu sürümlerde .NET Framework 4.8 hazır gelir; ayrıca bir şey kurmak gerekmez.
+- Windows 10 1903+ (LTSC 2021 / 19044 dahil) ya da Windows 11. v1.0.7 paketi Windows 11'de de denendi ve sorun çıkmadı. Bu sürümlerde .NET Framework 4.8 hazır gelir; ayrıca bir şey kurmak gerekmez.
 - Windows PowerShell 5.1 (Windows ile gelir). Betik `-ExecutionPolicy Bypass` ile, yalnızca o işlem için çalıştırılır.
 - Yönetici yetkisi **gerekmez** (`asInvoker`).
 - Exe imzasızdır. Windows SmartScreen *"Windows bilgisayarınızı korudu"* derse **Ek bilgi → Yine de çalıştır** seçilir. Ya da dosyaya sağ tıklayıp **Özellikler → Engellemeyi kaldır** işaretlenir.

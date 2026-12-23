@@ -3,6 +3,8 @@
 [Hermes Agent](https://github.com/NousResearch/hermes-agent)'ı **internete hiç çıkmayan bir Windows 10 kurumsal PC'de** masaüstü uygulamasıyla kullanmak için hazırlanmış yöntem, script ve notların hepsi bu repoda. Modeller şirket içindeki sunuculardan geliyor (örneğin yerel DeepSeek, vLLM üzerinde GLM/Qwen).
 
 > **Durum (26 Ekim 2026):** Hermes **v0.22.4**, bu yöntemle intranetteki Windows 10 Enterprise LTSC (build 19044) makinesine **sorunsuz kuruldu**. Kurulumda eski komut kullanıldı: `InstallOrUpdateHermesAirgapped.bat Auto CleanVenv`. Masaüstü uygulaması, CLI, yerel model bağlantısı, MCP ve dashboard çalışıyor.
+>
+> **Windows 11:** v1.0.7 paketi Windows 11'de de denendi ve sorun çıkmadı (Aralık 2026). Sonraki sürümler için ayrı bir Windows 11 denemesi kaydı yok.
 
 ## Neden gerekli?
 
