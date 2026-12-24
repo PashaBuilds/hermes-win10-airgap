@@ -388,6 +388,9 @@ Check 'CA bundle not rewritten (same Hermes, nothing to repair)' (@(Get-ChildIte
 Click $win 'NextBtn'
 Wait-For { (El $win 'SummaryTitle') -or (El $win 'ModelEnableCheck') } 60 'after run (2nd)' | Out-Null
 if (El $win 'ModelEnableCheck') {
+    # The box starts ticked while the assistant is still reading the current model (Next is disabled
+    # until then), so wait for that read to finish before looking at the default.
+    Wait-For { (El $win 'NextBtn').Current.IsEnabled } 60 'current model read (2nd)' | Out-Null
     $mc = (El $win 'ModelEnableCheck').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
     Check 'model already configured -> model step defaults to not changing it' ($mc -ne [System.Windows.Automation.ToggleState]::On)
     Click $win 'NextBtn'

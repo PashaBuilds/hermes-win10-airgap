@@ -39,7 +39,7 @@ Hash değeri `SHA256SUMS.txt` satırıyla birebir örtüşmelidir. Örtüşmezse
 
 ## Sistem gereksinimleri
 
-Windows 10 sürüm 1903 veya üzeri gerekir. LTSC 2021 ve derleme 19044 bu kapsamdadır. Windows 11 de desteklenir. Bu sürümlerde .NET Framework 4.8 hazır gelir. Ayrı bir çerçeve kurulumu gerekmez. Windows PowerShell 5.1 Windows ile gelir. Asistan, paketin kurulum betiğini yalnızca o işlem için `ExecutionPolicy Bypass` ile çalıştırır. Yönetici yetkisi gerekmez.
+Windows 10 sürüm 1903 veya üzeri gerekir. LTSC 2021 ve derleme 19044 bu kapsamdadır. Windows 11 de desteklenir. v1.0.7 paketi Windows 11'de denendi ve sorun çıkmadı. Bu sürümlerde .NET Framework 4.8 hazır gelir. Ayrı bir çerçeve kurulumu gerekmez. Windows PowerShell 5.1 Windows ile gelir. Asistan, paketin kurulum betiğini yalnızca o işlem için `ExecutionPolicy Bypass` ile çalıştırır. Yönetici yetkisi gerekmez.
 
 Exe imzasızdır. Windows SmartScreen "Windows bilgisayarınızı korudu" derse Ek bilgi düğmesine basın. Ardından Yine de çalıştır seçeneğini seçin. Dilerseniz dosyaya sağ tıklayıp Özellikler penceresini açın ve Engellemeyi kaldır kutusunu işaretleyin.
 
