@@ -239,7 +239,7 @@ def lookup_latest_installer(repo: str):
 
 def dates_from_changelog(changelog: str) -> dict:
     dates = {}
-    for m in re.finditer(r'^## Hermes (v\d+\.\d+\.\d+) — ([^\n]+)\s*$', changelog, re.M):
+    for m in re.finditer(r'^## Hermes (v\d+\.\d+\.\d+)(?: \([^)\n]*\))? — ([^\n]+)\s*$', changelog, re.M):
         dates[m.group(1)] = m.group(2).strip()
     return dates
 
@@ -377,10 +377,11 @@ def sha256sums_text(entries: list[tuple[str, str]]) -> str:
 
 
 def build_release_description(tag: str, highlights: list[str],
-                              zip_name: str, zip_sha: str, exe_name: str, exe_sha: str) -> str:
+                              zip_name: str, zip_sha: str, exe_name: str, exe_sha: str,
+                              name: str = '') -> str:
     if not highlights:
         raise SystemExit(f'no highlights could be derived from release-notes/{tag}.md')
-    parts = [f'# Hermes Agent {tag}', '']
+    parts = [f'# Hermes Agent {tag}{": " + name if name else ""}', '']
     parts.append('## Bu sürümde öne çıkanlar')
     parts.append('')
     parts.extend(highlights)
@@ -388,26 +389,26 @@ def build_release_description(tag: str, highlights: list[str],
     parts.append('## Kurulum')
     parts.append('')
     parts.append(
-        'Kurulum **Hermes Kurulum Asistanı** ile yapılır. '
+        'Kurulum **Hermes Kurulum Asistanı** ile yapılmaktadır. '
         f'`{exe_name}` dosyasını `{zip_name}` dosyasının yanına koyun ve çalıştırın. '
-        'Asistan aynı klasördeki zip paketini kendiliğinden seçer.'
+        'Asistan aynı klasördeki zip paketini kendiliğinden seçmektedir.'
     )
     parts.append('')
     parts.append(
-        'Asistan sırasıyla paketi kontrol eder, şirket sertifikasını işler, kurulumu çalıştırır '
-        've isteğe bağlı model bağlantısını sorar. Ayrıntılı adımlar `README.md` dosyasındadır.'
+        'Asistan sırasıyla paketi kontrol etmekte, şirket sertifikasını işlemekte, kurulumu çalıştırmakta '
+        've isteğe bağlı model bağlantısını sormaktadır. Ayrıntılı adımlar `README.md` dosyasında yer almaktadır.'
     )
     parts.append('')
     parts.append('## Dosyalar ve SHA256')
     parts.append('')
-    parts.append('Bu sürümün Releases sayfasına eklenecek dosyalar şunlardır.')
+    parts.append('Bu sürümün Releases sayfasına eklenecek dosyalar aşağıda verilmiştir.')
     parts.append('')
     parts.append('| Dosya | SHA256 |')
     parts.append('|---|---|')
     parts.append(f'| `{zip_name}` | `{zip_sha}` |')
     parts.append(f'| `{exe_name}` | `{exe_sha}` |')
     parts.append('')
-    parts.append('İndirdiğiniz dosyayı PowerShell\'de şu komutlarla doğrulayın.')
+    parts.append('İndirdiğiniz dosyayı PowerShell\'de şu komutlarla doğrulayabilirsiniz.')
     parts.append('')
     parts.append('```powershell')
     parts.append(f'Get-FileHash .\\{zip_name} -Algorithm SHA256')
@@ -415,7 +416,7 @@ def build_release_description(tag: str, highlights: list[str],
     parts.append('```')
     parts.append('')
     parts.append(
-        'Önceki sürümler ve tüm değişiklikler için `CHANGELOG.md` ve `release-notes/` klasörüne bakın.'
+        'Önceki sürümler ve tüm değişiklikler için `CHANGELOG.md` dosyasına ve `release-notes/` klasörüne bakabilirsiniz.'
     )
     return '\n'.join(parts).rstrip() + '\n'
 
@@ -522,7 +523,7 @@ def build(a: argparse.Namespace) -> int:
     write_text(
         os.path.join(out_dir, f'RELEASE-ACIKLAMASI-{tag}.md'),
         strip_online_refs(build_release_description(
-            tag, highlights, zip_name, zip_sha, exe_name, exe_sha
+            tag, highlights, zip_name, zip_sha, exe_name, exe_sha, rn.release_name(current)
         )),
     )
 

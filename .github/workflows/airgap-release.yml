@@ -225,7 +225,7 @@ jobs:
 
           **Kurulum (intranet)**
           ``HermesKurulumAsistani.exe`` dosyasını zip'in yanına koyup çalıştırın. Asistan aynı klasördeki zip'i kendiliğinden seçer ve kurulumu ekrandan yürütür. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.
-          Not: Paket upstream imzası olmadan gelir; SHA256 yalnızca aktarım bütünlüğünü kanıtlar.
+          Not: Paket upstream imzası olmadan gelmektedir. SHA256 yalnızca aktarım bütünlüğünü kanıtlamaktadır.
           "@
           $notes = ($notes -split "`n" | ForEach-Object { $_ -replace '^          ', '' }) -join "`n"
           [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'notes.md'), $notes, (New-Object Text.UTF8Encoding($false)))

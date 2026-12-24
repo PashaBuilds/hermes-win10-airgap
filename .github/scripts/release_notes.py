@@ -39,8 +39,10 @@ KEEP_EXPANDED = 3
 
 # Install step shown in the release body's package section: the wizard, not the .bat files.
 INSTALL_PKG = ('**Kurulum (intranet)**\n'
-               '`HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i kendiliğinden seçer '
-               've kurulumu ekrandan yürütür. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.')
+               '`HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i kendiliğinden seçmekte '
+               've kurulumu ekrandan yürütmektedir. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesiyle son kurulumu geri alabilirsiniz.')
+SIGNATURE_OLD = 'Not: Paket upstream imzası olmadan gelir; SHA256 yalnızca aktarım bütünlüğünü kanıtlar.'
+SIGNATURE_PKG = 'Not: Paket upstream imzası olmadan gelmektedir. SHA256 yalnızca aktarım bütünlüğünü kanıtlamaktadır.'
 
 TITLE_NAME = re.compile(r'\*\*Sürümün adı:\s*([^*\n]+?)\.?\*\*')
 
@@ -55,10 +57,15 @@ def strip_account_links(text, repo):
     return re.sub(rf'(?<![\w-])@?{owner}/', '', text, flags=re.I)
 
 
-def release_title(tag, note):
+def release_name(note):
+    """The version's own name from the curated note, or ''."""
     m = TITLE_NAME.search(note or '')
-    name = f': {m.group(1).strip()}' if m else ''
-    return f'Hermes {tag}{name} - Windows 10 airgap paketi'
+    return m.group(1).strip() if m else ''
+
+
+def release_title(tag, note):
+    name = release_name(note)
+    return f'Hermes {tag}{": " + name if name else ""} - Windows 10 airgap paketi'
 
 
 def self_test():
@@ -74,6 +81,8 @@ def self_test():
     assert release_title('v1.2.3', None) == 'Hermes v1.2.3 - Windows 10 airgap paketi'
     assert release_title('v1.2.3', '**Sürümün adı: The X Release.** Metin') == \
         'Hermes v1.2.3: The X Release - Windows 10 airgap paketi'
+    assert version_heading('v1.2.3', '1 Ocak 2026', name='The X Release') == '### Hermes v1.2.3 (The X Release) — 1 Ocak 2026'
+    assert version_heading('v1.2.3', '1 Ocak 2026', level=2) == '## Hermes v1.2.3 — 1 Ocak 2026'
     log('self-test OK')
     return 0
 
@@ -161,9 +170,9 @@ def note_for_tag(tag, ndir, missing=None):
     return 'Bu sürüm için kayıtlı Türkçe not yok.'
 
 
-def version_heading(tag, date, level=3):
-    hashes = '#' * level
-    return f'{hashes} Hermes {tag} — {date}' if date else f'{hashes} Hermes {tag}'
+def version_heading(tag, date, level=3, name=''):
+    head = '#' * level + f' Hermes {tag}' + (f' ({name})' if name else '')
+    return f'{head} — {date}' if date else head
 
 
 def render_previous_section(chunks, collapsed, dropped):
@@ -177,10 +186,10 @@ def render_previous_section(chunks, collapsed, dropped):
         parts.append('</details>')
         parts.append('')
     if dropped:
-        parts.append('_Daha eski notlar `CHANGELOG.md` dosyasındadır._')
+        parts.append('_Daha eski notlar `CHANGELOG.md` dosyasında yer almaktadır._')
         parts.append('')
     elif chunks or collapsed:
-        parts.append('_Bütün geçmiş notlar `CHANGELOG.md` dosyasındadır._')
+        parts.append('_Bütün geçmiş notlar `CHANGELOG.md` dosyasında yer almaktadır._')
         parts.append('')
     return '\n'.join(parts)
 
@@ -191,7 +200,7 @@ def previous_versions_section(tag, ndir, dates, current_len, pkg_len, missing=No
         return ''
     items = []
     for t in older:
-        block = version_heading(t, dates.get(t, '')) + '\n\n' + note_for_tag(t, ndir, missing) + '\n'
+        block = version_heading(t, dates.get(t, ''), name=release_name(read_curated(t, ndir))) + '\n\n' + note_for_tag(t, ndir, missing) + '\n'
         items.append(block)
 
     def size_of(expanded, collapsed, dropped):
@@ -219,11 +228,11 @@ def airgap_changelog_section(ndir, dates, missing=None):
     lines = [
         '## Airgap paketleri',
         '',
-        'Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.',
+        'Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilmektedir. En yeni sürüm üstte yer almaktadır. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.',
         '',
     ]
     for t in tags:
-        lines.append(version_heading(t, dates.get(t, ''), level=2))
+        lines.append(version_heading(t, dates.get(t, ''), level=2, name=release_name(read_curated(t, ndir))))
         lines.append('')
         lines.append(note_for_tag(t, ndir, missing))
         lines.append('')
@@ -366,7 +375,8 @@ def main():
         dates[tag] = today_tr()
 
     span = f'{prev} → {tag}' if prev else tag
-    head = f'## Hermes Agent {span}: bu sürümde neler var?\n\n'
+    name = release_name(read_curated(tag, ndir))
+    head = f'## Hermes Agent {span}{" (" + name + ")" if name else ""}: bu sürümde neler var?\n\n'
     meta = [f'Upstream yayın tarihi: {date}' if date else None,
             f'karşılaştırma: {prev_kind} {prev}' if prev else None]
     meta = ' · '.join(m for m in meta if m)
@@ -400,8 +410,8 @@ def main():
             f'- **Paket:** `{zip_name}.zip` (Windows 10 x64, internetsiz kurulum).\n'
             '- **Bütünlük:** Zip\'in yanındaki `.sha256` dosyasıyla aktarımdan sonra SHA256 değerini kontrol edebilirsiniz.\n'
             '- **Kurulum:** `HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i '
-            'kendiliğinden seçer, kurulu sürümü ve paket sürümünü yan yana gösterir ve kurulumu ekrandan yürütür. Kurulum önceki sürümü '
-            've ayarları yedekler; sorun olursa asistanın özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.\n')
+            'kendiliğinden seçmekte, kurulu sürümü ve paket sürümünü yan yana göstermekte ve kurulumu ekrandan yürütmektedir. Önceki sürüm '
+            've ayarlar kurulum sırasında yedeklenmektedir. Sorun olursa asistanın özet sayfasındaki "Son güncellemeyi geri al" düğmesiyle son kurulumu geri alabilirsiniz.\n')
     current = head + summary + foot
 
     pkg = ''
@@ -409,7 +419,9 @@ def main():
         pkg = open(a.package_notes, encoding='utf-8').read()
         pkg = re.sub(re.escape(START) + r'.*?' + re.escape(END), '', pkg, flags=re.S)
         pkg = re.sub(r'^\s*(---\s*)?(## Paket bilgileri\s*)?', '', pkg).strip()
-        pkg = re.sub(r'\*\*Kurulum \(intranet\)\*\*\s*\n```bat\n.*?\n```', INSTALL_PKG, pkg, flags=re.S)
+        # Either the .bat block of a fresh build or the wizard text an earlier run put there.
+        pkg = re.sub(r'\*\*Kurulum \(intranet\)\*\*\s*\n(```bat\n.*?\n```|`HermesKurulumAsistani\.exe`[^\n]*)', lambda _: INSTALL_PKG, pkg, flags=re.S)
+        pkg = pkg.replace(SIGNATURE_OLD, SIGNATURE_PKG)
 
     prev_md = previous_versions_section(tag, ndir, dates, len(current), len(pkg) + 40, missing)
     full = strip_account_links(current + (('\n\n' + prev_md) if prev_md else ''), a.repo)
