@@ -7,30 +7,47 @@ Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. 
 
 ## Hermes v1.1.0 — 24 Aralık 2026
 
-**Kısaca:** Hermes Agent 1.1.0, 1.0 serisinden sonraki ilk ara sürümdür. Upstream bu sürüm için ayrıntılı bir not yayınladı. O not v1.0.0'dan bu yana biriken bütün değişiklikleri kapsar. Aşağıdaki özet yalnızca v1.0.8'den sonra gelen ve intranet kurulumunu ilgilendiren maddeleri anlatır, daha öncekiler için önceki sürümlerin notlarına bakın. Sürüm etiketleri arasında v1.0.8'den bu yana 6.054 dosyada birleştirme dışı 2.092 commit var. Hermes Cloud, bağlı uygulamalar, bulut video modelleri, uzaktan bağlanan Hermes Light ve eklenti kataloğuna eklenen yeni girişler internet istediği için bu notta yer almaz.
+**Sürümün adı: The Marquee Release.** Hermes Agent 1.1.0, 1.0 serisinden sonraki ilk ara sürümdür. Zamanlanmış görev önerileri ve araç bazında izin kuralları bu sürümle geldi. Sohbet sıkıştırması ve model yanıtlarının işlenmesi de sağlamlaştı.
+
+**Tanıtım videosu:** Nous Research'ün X paylaşımı (izlemek için internet gerekir).
+
+Bu not, v1.0.8'den sonra gelen ve intranet kurulumunu ilgilendiren değişiklikleri anlatır (arada birleştirme dışı 2.092 commit var). İnternet isteyen yenilikler (Hermes Cloud, bağlı uygulamalar, bulut video modelleri, Hermes Light, yeni katalog girişleri) burada yer almaz.
 
 ### Öne çıkanlar
 
-- **Hermes zamanlanmış görev önerebilir (yeni, varsayılan olarak açık).** Konuşmada zamana bağlı bir iş geçtiğinde Hermes kendiliğinden görev önerir. Önerileri yanıt bitince bir onay kartında listeler ve onay gelmeden kaydetmez. Kullanıcının açıkça istediği ve yalnızca ona mesaj yazan görev, onay modelinin kısa bir incelemesinden geçerse kartsız kaydedilir. Bu inceleme model sunucusuna giden ek bir istektir. Betik çalıştıran, dosya yazan ya da başka bir yere gönderen görev her seferinde kendi kartını ister. Önerileri kapatmak için `hermes config set cron.proactive false` yazılır ve ayar bir sonraki oturumda geçerli olur.
-- **Araç bazında izin kuralları.** `config.yaml` içinde `approvals.tools` altında her araca `allow`, `ask` ya da `deny` verilebilir. Kural aracın adıyla, joker karakterle ya da tek bir parametresiyle yazılabilir. Birden çok kural eşleşirse en katı olan geçerlidir. `ask` ve `deny` kuralları onayların kapatıldığı oturumlarda da uygulanır. `hermes approvals test` komutu bir çağrıyı çalıştırmadan hangi kuralın karar vereceğini gösterir. Varsayılan olarak kural yoktur.
-- **Model sunucusu yanıtları daha sağlam işlenir.** Model art arda bozuk araç parametresi gönderirse Hermes turu sınırlı sayıda denemeden sonra açık bir hatayla bitirir, daha önce aynı istek yüzlerce kez yinelenebiliyordu. Tamamlanmış bir yanıttaki bozuk araç çağrısı artık çıktı sınırına takılmış sayılmaz ve daha büyük çıktı sınırıyla yeniden denenmez. Sunucu akan yanıtın sonunda boş bir `usage` alanı gönderirse daha önce bildirdiği token sayıları artık silinmez. Bağlantı koptuğunda yanıtın birleşme yerinde kelimeler ve kod satırları bölünmez.
-- **Sohbet sıkıştırması mesaj kaybettirmez.** Hermes sıkıştırma sırasında kapanırsa az önce yazılan mesaj kayıtlı kalır. Başarısız ya da vazgeçilen bir sıkıştırma çalışan sistem istemini ve araç listesini değiştirmez. Sohbet modelin bağlamına sığıyorsa gateway, sıkıştırma arkada sürerken yeni mesajı bekletmeden yanıtlayabilir. Bu durumda model sunucusuna aynı anda iki istek gidebilir. `compression.hygiene_max_turn_hold_seconds` ayarına açıkça bir değer yazılırsa eski bekleme davranışı korunur.
-- **Uzun metinler sessizce kesilmez.** `read_file` Excel sayfalarının bütün satırlarını okur, daha önce 5.000 satırda ve 256 sütunda haber vermeden duruyordu. Zamanlanmış bir görevin başka bir görevden aldığı çıktı 8.000 yerine 100.000 karaktere kadar isteme girer. API sunucusuna gönderilen mesajlar 65.536 karakterde kesilmez. Bu yüzden model sunucusuna giden istekler önceki sürümlere göre daha uzun olabilir.
-- **Masaüstü.** Sohbette her görevin durumu ayrı satırda görünür ve araç adımları o görevin altında katlanır. Görünüm ayarları tek sayfada toplandı, sık kullanılan ayarlar Gelişmiş bölümünden çıkarıldı. Her açık sohbet uygulama içi tarayıcıda kendi sayfasını kullanır, bu yüzden Hermes bir sohbette tarayıcıyla çalışırken başka sohbete geçilebilir. Binlerce kayıtlı oturumu olan kurulumlarda açılıştan sonra yaşanan donma giderildi.
-- **Paket içeriği.** Upstream uyumluluk kontrolü bu sürümde de değişiklik gerektirmedi. Paketteki araçların sürümleri v1.0.8 ile aynıdır. Chromium yine paketin içinde gelir ve tarayıcı aracı ilk kullanımda indirme yapmaz. Yerel llama.cpp motorları yine pakette yoktur. Python bağımlılıkları yine `web` ve `mcp` eklentileriyle paketin içinde kalır, bunlara `quickjs-ng` eklendi. Upstream'in bu sürümde genişlettiği masaüstü denetimi (`computer_use`) `cua-driver` sürücüsünü ister. Bu sürücü önceki paketlerde olduğu gibi pakette yoktur.
+- **Zamanlanmış görev önerileri (yeni, açık gelir).** Hermes konuşmada zamana bağlı bir iş görürse görev önerir. Öneriyi onay kartında gösterir, onaysız kaydetmez. Kapatmak için `hermes config set cron.proactive false` yazın, ayar sonraki oturumda geçerli olur.
+- **Araç bazında izin kuralları.** `config.yaml` içindeki `approvals.tools` ile her araca `allow`, `ask` ya da `deny` verilebilir. Birden çok kural eşleşirse en katısı geçerlidir. Varsayılan olarak kural yoktur.
+- **Bozuk araç çağrıları turu kilitlemez.** Model art arda bozuk parametre gönderirse tur sınırlı sayıda denemeden sonra açık bir hatayla biter. Önceden aynı istek yüzlerce kez yinelenebiliyordu.
+- **Kopan yanıtlar düzgün birleşir.** Bağlantı koptuğunda yanıtın birleşme yerinde kelimeler ve kod satırları bölünmez.
+- **Sıkıştırma mesaj kaybettirmez.** Hermes sohbeti sıkıştırırken kapansa bile az önce yazdığınız mesaj kayıtlı kalır.
+- **Uzun içerik sessizce kesilmez.** `read_file` Excel sayfalarının bütün satırlarını okur. Önceden 5.000 satırda ve 256 sütunda haber vermeden duruyordu.
+- **Masaüstü daha derli toplu.** Her görevin durumu ayrı satırda görünür, araç adımları altında katlanır. Görünüm ayarları tek sayfada toplandı. Binlerce oturumu olan kurulumlarda açılıştan sonraki donma giderildi.
+- **Paket yine internetsiz çalışır.** Araç sürümleri v1.0.8 ile aynıdır ve Chromium paketin içindedir. Mevcut Kurulum Asistanı v1.0.4 bu zip'i de açar, yeni asistan gerekmez.
 
-### Küçük düzeltmeler ve iyileştirmeler
+### Şirkette bilinmesi gerekenler
 
-- **Alt ajanlar:** Bir alt ajanın sonucu, çalıştırdığı test ve derleme komutlarını çıkış kodlarıyla birlikte taşır. Ana ajan geçmiş ve güncel bir kontrolü yeniden çalıştırmaz.
-- **Komut satırı:** `hermes chat` açılırken yazılan tek satırlık mesaj kaybolmaz, istem hazır olunca gönderilir. İstem ekrana daha erken gelir ve uzun sohbetler daha az okumayla açılır.
-- **Masaüstü sekmeleri:** Bellekten düşürülen bir sohbet sekmesi yeniden açıldığında sonsuz yükleme simgesinde kalmaz. Elle seçilen model uygulama yeniden açılınca korunur. Etkin profilin taslakları, sabitlenmiş sohbetleri ve kuyruktaki mesajları silinmez.
-- **Yanıt sonundaki dosya uyarısı kaldırıldı.** Başarısız dosya düzenlemelerinden sonra yanıta eklenen "File-mutation verifier" uyarısı ve `display.file_mutation_verifier` ayarı artık yoktur. Ajan her hatayı araç sonucunda görmeye devam eder.
-- **Model sunucusuna ulaşılamayınca:** Bu davranış v1.0.8 ile gelmişti, o sürümün notunda yer almamıştı. Yeniden denemeler tükendikten sonra sunucuya ağdan hiç ulaşılamıyorsa tur hatayla bitmez, bağlantı dönünce kaldığı yerden sürer. En fazla 6 saat bekler, Esc beklemeyi durdurur. `agent.offline_wait_minutes: 0` bu beklemeyi kapatır.
-- **API sunucusu:** `POST /v1/runs` isteği isteğe bağlı `if_busy` alanıyla meşgul bir oturumda kuyruğa girmeyi, çalışan tura katılmayı ya da onu durdurmayı seçebilir. Kuyruktaki bir çalıştırma iptal edilebilir.
-- **Beceriler:** Hermes kötü amaçlı bulunan becerilerin listesini paketle birlikte taşır ve listedeki becerileri kurmaz, yüklemez. İnternet yokken paketteki liste geçerlidir.
-- **Ayar şeması değişti.** Ayar şeması 60'tan 61'e çıktı. Bu geçiş yalnızca bulut sesli sohbet modelinin eski varsayılan değerini siler. Kurulum betiği `hermes config migrate` adımını eskisi gibi kendisi çalıştırır, elle bir şey yapılmaz. Sohbet veritabanının şeması değişmedi.
-- **Windows 11.** v1.0.7 paketi Windows 11'de de denendi ve sorun çıkmadı. v1.1.0 için ayrı bir Windows 11 denemesi yapılmadı.
-- **Kurulum Asistanı aynı kaldı.** Paket şeması, kurulum sözleşmesi ve `Hermes Agent.exe` adı değişmedi. Mevcut Hermes Kurulum Asistanı v1.0.4 bu zip'i açar. Yeni bir asistan sürümü gerekmedi.
+- **Görev kaydı:** Açıkça istediğiniz ve yalnızca size mesaj yazan bir görev, onay modelinin kısa incelemesinden geçerse kartsız kaydedilir. Bu inceleme model sunucusuna ek bir istek gönderir. Betik çalıştıran, dosya yazan ya da başka yere gönderen görevler her seferinde kart ister.
+- **İzin kuralları:** `ask` ve `deny`, onayların kapatıldığı oturumlarda da uygulanır. Kural araç adıyla, joker karakterle ya da tek bir parametreyle yazılabilir. `hermes approvals test` bir çağrıyı çalıştırmadan hangi kuralın karar vereceğini gösterir.
+- **Model sunucusunun yükü:** Sohbet modelin bağlamına sığıyorsa gateway, sıkıştırma sürerken yeni mesajı yanıtlayabilir. O sırada sunucuya aynı anda iki istek gidebilir. `compression.hygiene_max_turn_hold_seconds` ayarına bir değer yazarsanız eski bekleme davranışı korunur.
+- **Daha uzun istekler:** Bir görevin başka bir görevden aldığı çıktının sınırı 8.000'den 100.000 karaktere çıktı. API sunucusuna gönderilen mesajlar da artık 65.536 karakterde kesilmez.
+- **Sunucuya ulaşılamazsa:** Yeniden denemeler tükenince tur bitmez, bağlantı dönene kadar en fazla 6 saat bekler. Esc beklemeyi durdurur, `agent.offline_wait_minutes: 0` kapatır. Bu davranış v1.0.8 ile gelmişti, o sürümün notunda yoktu.
+- **Pakette olmayanlar:** Yerel llama.cpp motorları ve masaüstü denetiminin (`computer_use`) istediği `cua-driver` sürücüsü önceki paketlerdeki gibi yoktur.
+- **Ayar şeması:** 60'tan 61'e çıktı. Geçiş yalnızca bulut sesli sohbet modelinin eski varsayılanını siler ve kurulum sırasında kendiliğinden yapılır. Sohbet veritabanının şeması değişmedi.
+- **Windows 11:** v1.0.7 paketi Windows 11'de denendi, sorun çıkmadı. v1.1.0 orada ayrıca denenmedi.
+
+### Küçük düzeltmeler
+
+- **Model yanıtları:** Tamamlanmış bir yanıttaki bozuk araç çağrısı artık çıktı sınırına takılmış sayılmaz. Akışın sonunda gelen boş `usage` alanı önceki token sayılarını silmez.
+- **Sıkıştırma:** Başarısız ya da vazgeçilen bir sıkıştırma, sistem istemini ve araç listesini değiştirmez.
+- **Alt ajanlar:** Sonuçlar, çalıştırılan test ve derleme komutlarını çıkış kodlarıyla birlikte taşır.
+- **Komut satırı:** `hermes chat` açılırken yazdığınız tek satırlık mesaj kaybolmaz. İstem ekrana daha erken gelir.
+- **Masaüstü sekmeleri:** Yeniden açılan sekme sonsuz yüklemede kalmaz. Seçilen model, etkin profilin taslakları, sabitlenen sohbetler ve kuyruktaki mesajlar korunur.
+- **Uygulama içi tarayıcı:** Her açık sohbet kendi sayfasını kullanır. Hermes birinde çalışırken başka sohbete geçebilirsiniz.
+- **Masaüstü ayarları:** Sık kullanılan ayarlar Gelişmiş bölümünden çıkarıldı.
+- **Dosya uyarısı kaldırıldı:** "File-mutation verifier" uyarısı ve `display.file_mutation_verifier` ayarı artık yok. Ajan hataları araç sonucunda görmeye devam eder.
+- **API sunucusu:** `POST /v1/runs`, isteğe bağlı `if_busy` alanıyla meşgul oturumda ne yapılacağını seçer: kuyruğa girmek, çalışan tura katılmak ya da onu durdurmak. Kuyruktaki çalıştırma iptal edilebilir.
+- **Beceriler:** Kötü amaçlı bulunan becerilerin listesi paketle gelir ve internetsiz de geçerlidir. Hermes bu becerileri kurmaz, yüklemez.
+- **Python bağımlılıkları:** `web` ve `mcp` eklentileri yine pakettedir, bunlara `quickjs-ng` eklendi.
 
 ## Hermes v1.0.8 — 20 Aralık 2026
 

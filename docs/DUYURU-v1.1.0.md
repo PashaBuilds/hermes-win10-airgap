@@ -1,4 +1,4 @@
-Hermes Agent 1.1.0 yayınlandı.
+Hermes Agent 1.1.0 yayınlandı. Sürümün adı The Marquee Release.
 
 Hermes Agent 1.1.0, 1.0 serisinden sonraki ilk ara sürümdür. Hermes artık konuşmada geçen zamana bağlı işler için zamanlanmış görev önerebilir. Önerdiği görevleri onay kartında gösterir ve onay gelmeden kaydetmez. İsteyen `hermes config set cron.proactive false` ile önerileri kapatabilir. `config.yaml` içinde her araç için izin ver, sor ya da engelle kuralı yazılabilir. Model bozuk araç çağrısı gönderdiğinde tur sınırlı denemeden sonra biter. Sohbet sıkıştırması sırasında yazılan mesaj kaybolmaz. Excel sayfaları bütün satırlarıyla okunur. Masaüstünde her görevin durumu ayrı satırda görünür ve görünüm ayarları tek sayfadadır.
 
