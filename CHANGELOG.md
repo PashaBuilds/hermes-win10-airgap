@@ -9,7 +9,7 @@ Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. 
 
 **Sürümün adı: The Marquee Release.** Hermes Agent 1.1.0, 1.0 serisinden sonraki ilk ara sürümdür. Zamanlanmış görev önerileri ve araç bazında izin kuralları bu sürümle geldi. Sohbet sıkıştırması ve model yanıtlarının işlenmesi de sağlamlaştı.
 
-**Tanıtım videosu:** [hermes-v1.1.0-tanitim.mp4](https://github.com/PashaBuilds/hermes-win10-airgap/releases/download/hermes-v1.1.0/hermes-v1.1.0-tanitim.mp4) (149 MB, indirip internetsiz izlenebilir). Kaynağı [Nous Research'ün X paylaşımı](https://x.com/NousResearch/status/2135839714569867529).
+**Tanıtım videosu:** `hermes-v1.1.0-tanitim.mp4` (149 MB, release'in ekinde, internetsiz izlenebilir). Kaynağı [Nous Research'ün X paylaşımı](https://x.com/NousResearch/status/2135839714569867529).
 
 Bu not, v1.0.8'den sonra gelen ve intranet kurulumunu ilgilendiren değişiklikleri anlatır (arada birleştirme dışı 2.092 commit var). İnternet isteyen yenilikler (Hermes Cloud, bağlı uygulamalar, bulut video modelleri, Hermes Light, yeni katalog girişleri) burada yer almaz.
 

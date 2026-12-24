@@ -250,7 +250,8 @@ jobs:
           & '${{ steps.py.outputs.python-path }}' .github/scripts/release_notes.py --tag $tag `
             --package-notes (Join-Path $env:RUNNER_TEMP 'notes.md') `
             --out-summary (Join-Path $env:RUNNER_TEMP "SURUM-NOTLARI-$tag.md") --out-body (Join-Path $env:RUNNER_TEMP 'body.md') `
-            --out-changelog (Join-Path $env:GITHUB_WORKSPACE 'CHANGELOG.md')
+            --out-changelog (Join-Path $env:GITHUB_WORKSPACE 'CHANGELOG.md') `
+            --out-title (Join-Path $env:RUNNER_TEMP 'title.txt')
           exit 0
 
       # Pull requests and non-main dispatches build and verify only. Publishing from
@@ -273,8 +274,11 @@ jobs:
             Copy-Item $cl $clAsset -Force
             $assets += $clAsset
           }
+          $title = "Hermes $tag - Windows 10 airgap paketi"
+          $titleFile = Join-Path $env:RUNNER_TEMP 'title.txt'
+          if (Test-Path $titleFile) { $title = (Get-Content $titleFile -Raw -Encoding utf8).Trim() }
           gh release create $rtag @assets --repo $env:GITHUB_REPOSITORY --target $env:TARGET_SHA `
-            --title "Hermes $tag - Windows 10 airgap paketi" --notes-file $body
+            --title $title --notes-file $body
           if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
 
 

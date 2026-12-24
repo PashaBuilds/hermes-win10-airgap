@@ -17,6 +17,11 @@ Outputs:
                  versions; mail-ready)
   --out-body     full release body = notes block (between markers) + package notes
   --out-changelog  optional; rewrite the airgap section of CHANGELOG.md
+  --out-title    optional; release title. Carries the version's name when the curated note has a
+                 "**Sürümün adı: ...**" line
+
+The notes are shared inside the company, so none of the outputs may link to the GitHub account that
+hosts this repo: strip_account_links() removes such links and keeps their text.
 """
 import argparse, json, os, re, sys, urllib.request, urllib.error
 
@@ -36,6 +41,42 @@ KEEP_EXPANDED = 3
 INSTALL_PKG = ('**Kurulum (intranet)**\n'
                '`HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i kendiliğinden seçer '
                've kurulumu ekrandan yürütür. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.')
+
+TITLE_NAME = re.compile(r'\*\*Sürümün adı:\s*([^*\n]+?)\.?\*\*')
+
+
+def strip_account_links(text, repo):
+    """Drop links to the account that hosts this repo; link text and other links stay."""
+    owner = re.escape(repo.split('/')[0])
+    url = rf'(?:https?://)?(?:[\w-]+\.)*(?:github|githubusercontent)\.com/(?:repos/)?{owner}(?![\w-])'
+    text = re.sub(rf'\[([^\]]*)\]\(\s*{url}[^)]*\)', r'\1', text, flags=re.I)
+    text = re.sub(rf'<{url}[^>]*>', '', text, flags=re.I)
+    text = re.sub(rf'{url}[^\s)\]>`"\']*', '', text, flags=re.I)
+    return re.sub(rf'(?<![\w-])@?{owner}/', '', text, flags=re.I)
+
+
+def release_title(tag, note):
+    m = TITLE_NAME.search(note or '')
+    name = f': {m.group(1).strip()}' if m else ''
+    return f'Hermes {tag}{name} - Windows 10 airgap paketi'
+
+
+def self_test():
+    repo = 'Owner-1/some-repo'
+    src = ('[video.mp4](https://github.com/Owner-1/some-repo/releases/download/t/video.mp4) ve '
+           '[kaynak](https://x.com/Someone/status/1).\n'
+           'Adres: https://github.com/owner-1/some-repo/blob/main/CHANGELOG.md\n'
+           '<https://raw.githubusercontent.com/Owner-1/some-repo/main/a.md>\n'
+           'Depo: Owner-1/some-repo, upstream https://github.com/Owner-10/other\n')
+    out = strip_account_links(src, repo)
+    assert out == ('video.mp4 ve [kaynak](https://x.com/Someone/status/1).\nAdres: \n\n'
+                   'Depo: some-repo, upstream https://github.com/Owner-10/other\n'), out
+    assert release_title('v1.2.3', None) == 'Hermes v1.2.3 - Windows 10 airgap paketi'
+    assert release_title('v1.2.3', '**Sürümün adı: The X Release.** Metin') == \
+        'Hermes v1.2.3: The X Release - Windows 10 airgap paketi'
+    log('self-test OK')
+    return 0
+
 
 def log(msg):
     print(f'[release_notes] {msg}', file=sys.stderr, flush=True)
@@ -125,11 +166,7 @@ def version_heading(tag, date, level=3):
     return f'{hashes} Hermes {tag} — {date}' if date else f'{hashes} Hermes {tag}'
 
 
-def changelog_url(repo):
-    return f'https://github.com/{repo}/blob/main/CHANGELOG.md'
-
-
-def render_previous_section(chunks, collapsed, dropped, repo):
+def render_previous_section(chunks, collapsed, dropped):
     parts = ['## Önceki sürümler', '']
     parts.extend(chunks)
     if collapsed:
@@ -140,15 +177,15 @@ def render_previous_section(chunks, collapsed, dropped, repo):
         parts.append('</details>')
         parts.append('')
     if dropped:
-        parts.append(f'_Daha eski notlar [CHANGELOG.md]({changelog_url(repo)}) dosyasındadır._')
+        parts.append('_Daha eski notlar `CHANGELOG.md` dosyasındadır._')
         parts.append('')
     elif chunks or collapsed:
-        parts.append(f'_Tüm geçmiş notların repo kopyası: [CHANGELOG.md]({changelog_url(repo)})._')
+        parts.append('_Bütün geçmiş notlar `CHANGELOG.md` dosyasındadır._')
         parts.append('')
     return '\n'.join(parts)
 
 
-def previous_versions_section(tag, ndir, dates, repo, current_len, pkg_len, missing=None):
+def previous_versions_section(tag, ndir, dates, current_len, pkg_len, missing=None):
     older = [t for t in reversed(all_airgap_tags(ndir, dates)) if ver(t) and ver(t) < ver(tag)]
     if not older:
         return ''
@@ -158,12 +195,12 @@ def previous_versions_section(tag, ndir, dates, repo, current_len, pkg_len, miss
         items.append(block)
 
     def size_of(expanded, collapsed, dropped):
-        return current_len + pkg_len + 80 + len(render_previous_section(expanded, collapsed, dropped, repo))
+        return current_len + pkg_len + 80 + len(render_previous_section(expanded, collapsed, dropped))
 
     # All expanded first. <details> does not shrink the GitHub body, so the only way
     # to stay under the limit is to omit the oldest notes and point at CHANGELOG.md.
     if size_of(items, [], False) <= BODY_SOFT_LIMIT:
-        return render_previous_section(items, [], False, repo)
+        return render_previous_section(items, [], False)
 
     kept = items[:]
     dropped = False
@@ -174,7 +211,7 @@ def previous_versions_section(tag, ndir, dates, repo, current_len, pkg_len, miss
     if len(kept) > KEEP_EXPANDED:
         expanded, folded = kept[:KEEP_EXPANDED], kept[KEEP_EXPANDED:]
     log(f'body near GitHub limit; kept={len(kept)} expanded={len(expanded)} folded={len(folded)} dropped={dropped}')
-    return render_previous_section(expanded, folded, dropped, repo)
+    return render_previous_section(expanded, folded, dropped)
 
 
 def airgap_changelog_section(ndir, dates, missing=None):
@@ -292,6 +329,8 @@ def llm_summary(tag, prev, notes_blob, subjects):
 
 
 def main():
+    if sys.argv[1:] == ['--self-test']:
+        return self_test()
     ap = argparse.ArgumentParser()
     ap.add_argument('--tag', required=True)
     ap.add_argument('--repo', default=os.environ.get('GITHUB_REPOSITORY', 'PashaBuilds/hermes-win10-airgap'))
@@ -299,6 +338,7 @@ def main():
     ap.add_argument('--out-summary', required=True)
     ap.add_argument('--out-body', required=True)
     ap.add_argument('--out-changelog', help='rewrite the airgap section of this CHANGELOG.md (factory history is kept)')
+    ap.add_argument('--out-title', help='write the release title to this file')
     ap.add_argument('--notes-dir', help='directory of curated release-notes/<tag>.md files')
     ap.add_argument('--no-curated', action='store_true', help='ignore release-notes/<tag>.md (testing)')
     a = ap.parse_args()
@@ -371,8 +411,9 @@ def main():
         pkg = re.sub(r'^\s*(---\s*)?(## Paket bilgileri\s*)?', '', pkg).strip()
         pkg = re.sub(r'\*\*Kurulum \(intranet\)\*\*\s*\n```bat\n.*?\n```', INSTALL_PKG, pkg, flags=re.S)
 
-    prev_md = previous_versions_section(tag, ndir, dates, a.repo, len(current), len(pkg) + 40, missing)
-    full = current + (('\n\n' + prev_md) if prev_md else '')
+    prev_md = previous_versions_section(tag, ndir, dates, len(current), len(pkg) + 40, missing)
+    full = strip_account_links(current + (('\n\n' + prev_md) if prev_md else ''), a.repo)
+    pkg = strip_account_links(pkg, a.repo)
     with open(a.out_summary, 'w', encoding='utf-8', newline='\n') as f:
         f.write(full + '\n')
 
@@ -380,10 +421,14 @@ def main():
     with open(a.out_body, 'w', encoding='utf-8', newline='\n') as f:
         f.write(body)
 
+    if a.out_title:
+        with open(a.out_title, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(release_title(tag, read_curated(tag, ndir)) + '\n')
+
     if a.out_changelog:
         # Repo CHANGELOG lists every known airgap version, not only those older than --tag.
         cl_missing = []
-        section = airgap_changelog_section(ndir, dates, cl_missing)
+        section = strip_account_links(airgap_changelog_section(ndir, dates, cl_missing), a.repo)
         write_changelog(a.out_changelog, section)
         if cl_missing:
             log('changelog tags without curated notes: ' + ', '.join(cl_missing))
