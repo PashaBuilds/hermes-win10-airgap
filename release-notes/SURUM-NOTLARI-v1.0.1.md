@@ -278,5 +278,5 @@ _Upstream yayın tarihi: 11 Aralık 2026 · karşılaştırma: önceki airgap pa
 - **Hız sınırı:** Hız sınırına takılıp yeniden denenen bir çağrı artık aynı çağrının tekrarlandığı uyarısına yol açmaz.
 - **Dashboard:** Araç seti, kanal ve terminal arka ucu seçimleri hedef profilin kendi ayarlarına göre doğrulanır.
 
-_Tüm geçmiş notların repo kopyası: [CHANGELOG.md](https://github.com/PashaBuilds/hermes-win10-airgap/blob/main/CHANGELOG.md)._
+_Bütün geçmiş notlar `CHANGELOG.md` dosyasındadır._
 

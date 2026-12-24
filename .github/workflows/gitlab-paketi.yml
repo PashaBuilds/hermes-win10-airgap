@@ -47,6 +47,12 @@ jobs:
         run: |
           set -euo pipefail
           python3 .github/scripts/gitlab_paketi.py --self-test
+          python3 .github/scripts/release_notes.py --self-test
+          # The notes are shared inside the company: no link to, or name of, the hosting account.
+          if grep -inF "${GITHUB_REPOSITORY_OWNER}" release-notes/*.md CHANGELOG.md docs/DUYURU-*.md; then
+            echo 'notes must not name or link the GitHub account that hosts this repo' >&2
+            exit 1
+          fi
           TAG="${{ github.event.inputs.tag }}"
           if [ -z "$TAG" ]; then
             TAG=auto

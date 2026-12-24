@@ -17,6 +17,11 @@ Outputs:
                  versions; mail-ready)
   --out-body     full release body = notes block (between markers) + package notes
   --out-changelog  optional; rewrite the airgap section of CHANGELOG.md
+  --out-title    optional; release title. Carries the version's name when the curated note has a
+                 "**Sürümün adı: ...**" line
+
+The notes are shared inside the company, so none of the outputs may link to the GitHub account that
+hosts this repo: strip_account_links() removes such links and keeps their text.
 """
 import argparse, json, os, re, sys, urllib.request, urllib.error
 
@@ -34,8 +39,53 @@ KEEP_EXPANDED = 3
 
 # Install step shown in the release body's package section: the wizard, not the .bat files.
 INSTALL_PKG = ('**Kurulum (intranet)**\n'
-               '`HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i kendiliğinden seçer '
-               've kurulumu ekrandan yürütür. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.')
+               '`HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i kendiliğinden seçmekte '
+               've kurulumu ekrandan yürütmektedir. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesiyle son kurulumu geri alabilirsiniz.')
+SIGNATURE_OLD = 'Not: Paket upstream imzası olmadan gelir; SHA256 yalnızca aktarım bütünlüğünü kanıtlar.'
+SIGNATURE_PKG = 'Not: Paket upstream imzası olmadan gelmektedir. SHA256 yalnızca aktarım bütünlüğünü kanıtlamaktadır.'
+
+TITLE_NAME = re.compile(r'\*\*Sürümün adı:\s*([^*\n]+?)\.?\*\*')
+
+
+def strip_account_links(text, repo):
+    """Drop links to the account that hosts this repo; link text and other links stay."""
+    owner = re.escape(repo.split('/')[0])
+    url = rf'(?:https?://)?(?:[\w-]+\.)*(?:github|githubusercontent)\.com/(?:repos/)?{owner}(?![\w-])'
+    text = re.sub(rf'\[([^\]]*)\]\(\s*{url}[^)]*\)', r'\1', text, flags=re.I)
+    text = re.sub(rf'<{url}[^>]*>', '', text, flags=re.I)
+    text = re.sub(rf'{url}[^\s)\]>`"\']*', '', text, flags=re.I)
+    return re.sub(rf'(?<![\w-])@?{owner}/', '', text, flags=re.I)
+
+
+def release_name(note):
+    """The version's own name from the curated note, or ''."""
+    m = TITLE_NAME.search(note or '')
+    return m.group(1).strip() if m else ''
+
+
+def release_title(tag, note):
+    name = release_name(note)
+    return f'Hermes {tag}{": " + name if name else ""} - Windows 10 airgap paketi'
+
+
+def self_test():
+    repo = 'Owner-1/some-repo'
+    src = ('[video.mp4](https://github.com/Owner-1/some-repo/releases/download/t/video.mp4) ve '
+           '[kaynak](https://x.com/Someone/status/1).\n'
+           'Adres: https://github.com/owner-1/some-repo/blob/main/CHANGELOG.md\n'
+           '<https://raw.githubusercontent.com/Owner-1/some-repo/main/a.md>\n'
+           'Depo: Owner-1/some-repo, upstream https://github.com/Owner-10/other\n')
+    out = strip_account_links(src, repo)
+    assert out == ('video.mp4 ve [kaynak](https://x.com/Someone/status/1).\nAdres: \n\n'
+                   'Depo: some-repo, upstream https://github.com/Owner-10/other\n'), out
+    assert release_title('v1.2.3', None) == 'Hermes v1.2.3 - Windows 10 airgap paketi'
+    assert release_title('v1.2.3', '**Sürümün adı: The X Release.** Metin') == \
+        'Hermes v1.2.3: The X Release - Windows 10 airgap paketi'
+    assert version_heading('v1.2.3', '1 Ocak 2026', name='The X Release') == '### Hermes v1.2.3 (The X Release) — 1 Ocak 2026'
+    assert version_heading('v1.2.3', '1 Ocak 2026', level=2) == '## Hermes v1.2.3 — 1 Ocak 2026'
+    log('self-test OK')
+    return 0
+
 
 def log(msg):
     print(f'[release_notes] {msg}', file=sys.stderr, flush=True)
@@ -120,16 +170,12 @@ def note_for_tag(tag, ndir, missing=None):
     return 'Bu sürüm için kayıtlı Türkçe not yok.'
 
 
-def version_heading(tag, date, level=3):
-    hashes = '#' * level
-    return f'{hashes} Hermes {tag} — {date}' if date else f'{hashes} Hermes {tag}'
+def version_heading(tag, date, level=3, name=''):
+    head = '#' * level + f' Hermes {tag}' + (f' ({name})' if name else '')
+    return f'{head} — {date}' if date else head
 
 
-def changelog_url(repo):
-    return f'https://github.com/{repo}/blob/main/CHANGELOG.md'
-
-
-def render_previous_section(chunks, collapsed, dropped, repo):
+def render_previous_section(chunks, collapsed, dropped):
     parts = ['## Önceki sürümler', '']
     parts.extend(chunks)
     if collapsed:
@@ -140,30 +186,30 @@ def render_previous_section(chunks, collapsed, dropped, repo):
         parts.append('</details>')
         parts.append('')
     if dropped:
-        parts.append(f'_Daha eski notlar [CHANGELOG.md]({changelog_url(repo)}) dosyasındadır._')
+        parts.append('_Daha eski notlar `CHANGELOG.md` dosyasında yer almaktadır._')
         parts.append('')
     elif chunks or collapsed:
-        parts.append(f'_Tüm geçmiş notların repo kopyası: [CHANGELOG.md]({changelog_url(repo)})._')
+        parts.append('_Bütün geçmiş notlar `CHANGELOG.md` dosyasında yer almaktadır._')
         parts.append('')
     return '\n'.join(parts)
 
 
-def previous_versions_section(tag, ndir, dates, repo, current_len, pkg_len, missing=None):
+def previous_versions_section(tag, ndir, dates, current_len, pkg_len, missing=None):
     older = [t for t in reversed(all_airgap_tags(ndir, dates)) if ver(t) and ver(t) < ver(tag)]
     if not older:
         return ''
     items = []
     for t in older:
-        block = version_heading(t, dates.get(t, '')) + '\n\n' + note_for_tag(t, ndir, missing) + '\n'
+        block = version_heading(t, dates.get(t, ''), name=release_name(read_curated(t, ndir))) + '\n\n' + note_for_tag(t, ndir, missing) + '\n'
         items.append(block)
 
     def size_of(expanded, collapsed, dropped):
-        return current_len + pkg_len + 80 + len(render_previous_section(expanded, collapsed, dropped, repo))
+        return current_len + pkg_len + 80 + len(render_previous_section(expanded, collapsed, dropped))
 
     # All expanded first. <details> does not shrink the GitHub body, so the only way
     # to stay under the limit is to omit the oldest notes and point at CHANGELOG.md.
     if size_of(items, [], False) <= BODY_SOFT_LIMIT:
-        return render_previous_section(items, [], False, repo)
+        return render_previous_section(items, [], False)
 
     kept = items[:]
     dropped = False
@@ -174,7 +220,7 @@ def previous_versions_section(tag, ndir, dates, repo, current_len, pkg_len, miss
     if len(kept) > KEEP_EXPANDED:
         expanded, folded = kept[:KEEP_EXPANDED], kept[KEEP_EXPANDED:]
     log(f'body near GitHub limit; kept={len(kept)} expanded={len(expanded)} folded={len(folded)} dropped={dropped}')
-    return render_previous_section(expanded, folded, dropped, repo)
+    return render_previous_section(expanded, folded, dropped)
 
 
 def airgap_changelog_section(ndir, dates, missing=None):
@@ -182,11 +228,11 @@ def airgap_changelog_section(ndir, dates, missing=None):
     lines = [
         '## Airgap paketleri',
         '',
-        'Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilir. En yeni sürüm üsttedir. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.',
+        'Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilmektedir. En yeni sürüm üstte yer almaktadır. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.',
         '',
     ]
     for t in tags:
-        lines.append(version_heading(t, dates.get(t, ''), level=2))
+        lines.append(version_heading(t, dates.get(t, ''), level=2, name=release_name(read_curated(t, ndir))))
         lines.append('')
         lines.append(note_for_tag(t, ndir, missing))
         lines.append('')
@@ -292,6 +338,8 @@ def llm_summary(tag, prev, notes_blob, subjects):
 
 
 def main():
+    if sys.argv[1:] == ['--self-test']:
+        return self_test()
     ap = argparse.ArgumentParser()
     ap.add_argument('--tag', required=True)
     ap.add_argument('--repo', default=os.environ.get('GITHUB_REPOSITORY', 'PashaBuilds/hermes-win10-airgap'))
@@ -299,6 +347,7 @@ def main():
     ap.add_argument('--out-summary', required=True)
     ap.add_argument('--out-body', required=True)
     ap.add_argument('--out-changelog', help='rewrite the airgap section of this CHANGELOG.md (factory history is kept)')
+    ap.add_argument('--out-title', help='write the release title to this file')
     ap.add_argument('--notes-dir', help='directory of curated release-notes/<tag>.md files')
     ap.add_argument('--no-curated', action='store_true', help='ignore release-notes/<tag>.md (testing)')
     a = ap.parse_args()
@@ -326,7 +375,8 @@ def main():
         dates[tag] = today_tr()
 
     span = f'{prev} → {tag}' if prev else tag
-    head = f'## Hermes Agent {span}: bu sürümde neler var?\n\n'
+    name = release_name(read_curated(tag, ndir))
+    head = f'## Hermes Agent {span}{" (" + name + ")" if name else ""}: bu sürümde neler var?\n\n'
     meta = [f'Upstream yayın tarihi: {date}' if date else None,
             f'karşılaştırma: {prev_kind} {prev}' if prev else None]
     meta = ' · '.join(m for m in meta if m)
@@ -360,8 +410,8 @@ def main():
             f'- **Paket:** `{zip_name}.zip` (Windows 10 x64, internetsiz kurulum).\n'
             '- **Bütünlük:** Zip\'in yanındaki `.sha256` dosyasıyla aktarımdan sonra SHA256 değerini kontrol edebilirsiniz.\n'
             '- **Kurulum:** `HermesKurulumAsistani.exe` dosyasını zip\'in yanına koyup çalıştırın. Asistan aynı klasördeki zip\'i '
-            'kendiliğinden seçer, kurulu sürümü ve paket sürümünü yan yana gösterir ve kurulumu ekrandan yürütür. Kurulum önceki sürümü '
-            've ayarları yedekler; sorun olursa asistanın özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.\n')
+            'kendiliğinden seçmekte, kurulu sürümü ve paket sürümünü yan yana göstermekte ve kurulumu ekrandan yürütmektedir. Önceki sürüm '
+            've ayarlar kurulum sırasında yedeklenmektedir. Sorun olursa asistanın özet sayfasındaki "Son güncellemeyi geri al" düğmesiyle son kurulumu geri alabilirsiniz.\n')
     current = head + summary + foot
 
     pkg = ''
@@ -369,10 +419,13 @@ def main():
         pkg = open(a.package_notes, encoding='utf-8').read()
         pkg = re.sub(re.escape(START) + r'.*?' + re.escape(END), '', pkg, flags=re.S)
         pkg = re.sub(r'^\s*(---\s*)?(## Paket bilgileri\s*)?', '', pkg).strip()
-        pkg = re.sub(r'\*\*Kurulum \(intranet\)\*\*\s*\n```bat\n.*?\n```', INSTALL_PKG, pkg, flags=re.S)
+        # Either the .bat block of a fresh build or the wizard text an earlier run put there.
+        pkg = re.sub(r'\*\*Kurulum \(intranet\)\*\*\s*\n(```bat\n.*?\n```|`HermesKurulumAsistani\.exe`[^\n]*)', lambda _: INSTALL_PKG, pkg, flags=re.S)
+        pkg = pkg.replace(SIGNATURE_OLD, SIGNATURE_PKG)
 
-    prev_md = previous_versions_section(tag, ndir, dates, a.repo, len(current), len(pkg) + 40, missing)
-    full = current + (('\n\n' + prev_md) if prev_md else '')
+    prev_md = previous_versions_section(tag, ndir, dates, len(current), len(pkg) + 40, missing)
+    full = strip_account_links(current + (('\n\n' + prev_md) if prev_md else ''), a.repo)
+    pkg = strip_account_links(pkg, a.repo)
     with open(a.out_summary, 'w', encoding='utf-8', newline='\n') as f:
         f.write(full + '\n')
 
@@ -380,10 +433,14 @@ def main():
     with open(a.out_body, 'w', encoding='utf-8', newline='\n') as f:
         f.write(body)
 
+    if a.out_title:
+        with open(a.out_title, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(release_title(tag, read_curated(tag, ndir)) + '\n')
+
     if a.out_changelog:
         # Repo CHANGELOG lists every known airgap version, not only those older than --tag.
         cl_missing = []
-        section = airgap_changelog_section(ndir, dates, cl_missing)
+        section = strip_account_links(airgap_changelog_section(ndir, dates, cl_missing), a.repo)
         write_changelog(a.out_changelog, section)
         if cl_missing:
             log('changelog tags without curated notes: ' + ', '.join(cl_missing))

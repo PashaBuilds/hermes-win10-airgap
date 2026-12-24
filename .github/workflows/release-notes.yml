@@ -2,7 +2,8 @@
 # the "Önceki sürümler" history), its SURUM-NOTLARI-<tag>.md asset, the airgap section of
 # CHANGELOG.md, and the link-free gitlab-paketi/ folder (plus gitlab-paketi-vX.Y.Z.zip on the
 # same release). Does not build, upload or delete the airgap zip; the package part of the
-# release body is kept as is. Use after editing release-notes/<tag>.md or the notes script.
+# release body is kept as is. The title gets the version's name when the note has a
+# "**Sürümün adı: ...**" line. Use after editing release-notes/<tag>.md or the notes script.
 #
 # - push to main: runs by itself when release-notes/vX.Y.Z.md, the notes or gitlab-paketi
 #   scripts (or this file) change. A script or workflow change refreshes the newest notes file's
@@ -102,8 +103,13 @@ jobs:
         run: |
           python3 .github/scripts/release_notes.py --tag "$TAG" --package-notes "$RUNNER_TEMP/current.md" \
             --out-summary "$RUNNER_TEMP/SURUM-NOTLARI-$TAG.md" --out-body "$RUNNER_TEMP/body.md" \
-            --out-changelog CHANGELOG.md
+            --out-changelog CHANGELOG.md --out-title "$RUNNER_TEMP/title.txt"
           test -s "$RUNNER_TEMP/body.md"
+          test -s "$RUNNER_TEMP/title.txt"
+          if grep -inF "${GITHUB_REPOSITORY_OWNER}" "$RUNNER_TEMP/SURUM-NOTLARI-$TAG.md" "$RUNNER_TEMP/body.md" "$RUNNER_TEMP/title.txt" CHANGELOG.md; then
+            echo 'notes must not name or link the GitHub account that hosts this repo' >&2
+            exit 1
+          fi
           cat "$RUNNER_TEMP/SURUM-NOTLARI-$TAG.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build gitlab-paketi
@@ -121,11 +127,12 @@ jobs:
             exit 1
           fi
 
-      - name: Update release (body + SURUM-NOTLARI + gitlab-paketi zip)
+      - name: Update release (title + body + SURUM-NOTLARI + gitlab-paketi zip)
         if: steps.tag.outputs.skip != 'true' && github.event.inputs.dry_run != 'true'
         run: |
           set -euo pipefail
-          gh release edit "hermes-$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/body.md"
+          gh release edit "hermes-$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/body.md" \
+            --title "$(cat "$RUNNER_TEMP/title.txt")"
           gh release upload "hermes-$TAG" "$RUNNER_TEMP/SURUM-NOTLARI-$TAG.md" --repo "$GITHUB_REPOSITORY" --clobber
           gh release upload "hermes-$TAG" "$RUNNER_TEMP/gitlab-paketi-$TAG.zip" --repo "$GITHUB_REPOSITORY" --clobber
           gh release view "hermes-$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[]|"\(.name) \(.size)"'
