@@ -5,6 +5,36 @@
 
 Bu bölüm `release-notes/` altındaki Türkçe sürüm notlarından üretilmektedir. En yeni sürüm üstte yer almaktadır. Başlıktaki tarih, bu repodaki airgap paketinin yayın tarihidir.
 
+## Hermes v1.1.1 — 25 Aralık 2026
+
+Hermes Agent 1.1.1 bir yama sürümüdür. Upstream'in kendi notuna göre v1.1.0'dan bu yana birleşen 45 PR'ı toplamaktadır (604 dosyada birleştirme dışı 275 commit). Sürümün ana düzeltmesi, Hermes Mobile uygulamalarının v1.1.0 gateway'ine giriş yapamaması sorunudur. Upstream ayrıntılı derlenmiş notların v1.2.0 ile geleceğini söylemektedir.
+
+Bu not, v1.1.0'dan sonra gelen ve intranet kurulumunu ilgilendiren değişiklikleri anlatmaktadır. İnternet isteyen yeniliklere (Hermes Cloud, Microsoft Store, Docker, Linux AppImage güncellemeleri) burada yer verilmedi.
+
+### Öne çıkanlar
+
+- **Mobil uygulamalarla giriş düzeltildi.** v1.1.0 gateway'i giriş yanıtına mobil uygulamaların okuyamadığı bir alan eklemişti. Bu yüzden Android uygulaması giriş yapamıyor, iOS uygulaması da ilk erişim anahtarının süresi dolunca takılıyordu. Bu bilgi artık bir yanıt başlığında gönderilmektedir. Gateway v1.1.1'e güncellenince kurulu mobil uygulamalar güncelleme gerektirmeden yeniden çalışmaktadır. Masaüstü v1.1.0 da beklediği alanı almaya devam ettiği için oturumu açık kalmaktadır.
+- **Sohbet özetleri daha kısa ve hızlı.** Sohbet sıkıştırılırken yazılan özetin üst sınırı yaklaşık 10.000 token'dan 4.000 token'a indirildi. `config.yaml` içinde sıkıştırma için ayrı bir düşünme düzeyi tanımlanmadıysa özet düşük düzeyde istenmektedir. Bu, yerel model sunucularında sıkıştırmanın daha kısa sürmesini sağlamaktadır.
+- **Alt ajanlar sırayla çalıştırılabiliyor.** Tek çağrıda istenen alt ajanlar aynı anda çalışabilecek sayıyı aşarsa kalanlar sıraya alınabilmektedir. `config.yaml` içindeki `delegation.max_tasks_per_call` bu sırayı açmaktadır. Varsayılan değer 0'dır ve eski sınır geçerlidir.
+- **Video ve ses dosyaları sonraki mesajlarda da görünüyor.** Sohbete eklenen bir video ya da ses dosyası, sonraki mesajlarda modele yeniden gönderilmektedir. Önceden ikinci mesajdan itibaren modelin önüne yalnızca bir yer tutucu çıkıyordu.
+- **Önbellek kaçırmalarının nedeni gösteriliyor.** Model sunucusunun istem önbelleğini kullanmadığı durumlarda Hermes bunun olası nedenini yerel olarak açıklamaktadır. Masaüstünde önbellek göstergesine tıklayınca ayrıntılar açılmaktadır. Bu bilgi istemin içeriği saklanmadan tutulmaktadır.
+- **Paket yine internetsiz çalışıyor.** Araç sürümleri ve Python bağımlılıkları v1.1.0 ile aynıdır, Chromium da paketin içinde gelmektedir. Mevcut Kurulum Asistanı v1.0.4 bu zip'i de açmaktadır, yeni bir asistan gerekmemektedir.
+
+### Şirkette bilinmesi gerekenler
+
+- **Mobil uygulama kullanılmıyorsa:** Ana düzeltme yalnızca Hermes Mobile uygulamalarını ilgilendirmektedir. Masaüstü ve komut satırı kullanıcıları için bu sürüm küçük düzeltmeler içermektedir.
+- **Bilinen uç durum:** Upstream'e göre bu güncellemeden önce giriş yapmış ve isteklerin tarayıcı kimliğini değiştiren bir vekil sunucudan geçtiği gateway'ler arası bir bağlantı, ilk yenilemede kayıtlı giriş kimliğini kaybedebilmektedir. Erişim çalışmaya devam etmektedir. Masaüstü yeniden giriş isterse o bağlantıyla bir kez daha giriş yapmak yeterlidir.
+- **Ayar şeması:** 61'de kaldı. Sohbet veritabanının şeması da değişmedi.
+- **Windows 11:** v1.0.7 paketi Windows 11'de denendi, sorun çıkmadı. v1.1.1 orada ayrıca denenmedi.
+
+### Küçük düzeltmeler
+
+- **Dosya önizlemesi:** Masaüstündeki dosya önizlemesinde Ctrl+F dosyanın içinde arama yapmakta, Ctrl+A yalnızca dosya metnini seçmektedir. Ctrl+W önizleme sekmesini kapatmaktadır.
+- **Masaüstü sekmeleri:** Ctrl+Tab görünen her bölmede çalışmaktadır. Ctrl+Shift+T kapatılan yan panelleri de yeniden açmaktadır.
+- **Komut satırı:** Akan yanıt, tur biterken eksiksiz ekrana yazılmaktadır.
+- **Alt ajanlar:** Sırada bekleyen alt ajanlar artık çalışıyormuş gibi gösterilmemektedir. Durdurulan bir alt ajan hemen bırakılmaktadır.
+- **Kontrol noktaları:** Kontrol noktası alınırken gereksiz git çağrıları kaldırıldı.
+
 ## Hermes v1.1.0 (The Marquee Release) — 24 Aralık 2026
 
 **Sürümün adı: The Marquee Release.** Hermes Agent 1.1.0, 1.0 serisinden sonraki ilk ara sürümdür. Zamanlanmış görev önerileri ve araç bazında izin kuralları bu sürümle eklendi. Sohbet sıkıştırması ve model yanıtlarının işlenmesi de daha sağlam hale getirildi.
