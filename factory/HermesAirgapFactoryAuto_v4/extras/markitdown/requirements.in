@@ -5,5 +5,5 @@
 #     -o requirements-win32-x64.txt
 # --python-version is the minor version of the Python inside the Hermes payload.
 # Left out on purpose: audio-transcription (Google web speech API), youtube-transcription and
-# the az-* extras (Azure services). They need the internet. magika/onnxruntime: see README.md.
+# the az-* extras (Azure services). They need the internet. magika/onnxruntime: see docs/09-markitdown.md.
 markitdown[pptx,docx,xlsx,xls,pdf,outlook]==0.1.10

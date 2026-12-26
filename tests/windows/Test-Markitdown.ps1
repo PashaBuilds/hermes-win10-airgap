@@ -88,7 +88,7 @@ $probe = "import socket; socket.create_connection(('github.com', 443), 10); prin
 $before = Native $python @('-I', '-c', $probe)
 foreach ($program in $python, $tool, $hermes) { New-NetFirewallRule -DisplayName "mdtest $program" -Direction Outbound -Action Block -Program $program | Out-Null }
 $after = Native $python @('-I', '-c', $probe)
-Check 'network reachable before the rule and blocked after' ($before.Text -match 'reachable' -and $after.Text -notmatch 'reachable') "$($before.Text) / $($after.Text)"
+Check 'network reachable before the rule and blocked after' ($before.Code -eq 0 -and $after.Code -ne 0 -and $after.Text -match 'WinError 10013') "$($before.Text) / $($after.Text)"
 
 Step 'Conversions'
 $t = [Diagnostics.Stopwatch]::StartNew(); $r = Native $tool @('--self-test'); $first = $t.Elapsed.TotalSeconds

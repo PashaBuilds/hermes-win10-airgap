@@ -140,3 +140,9 @@ static textual assertions; real Windows v4.3 run not yet independently tested.
   (.NET Framework regex) with tr-TR culture case-folds 'I' to U+0131 under -notmatch. Fixed with
   -cnotmatch. Not reproducible in PowerShell 7 (.NET 8) on Linux, which is why the simulation passed.
 - Observed: electron-builder still builds the MSIX (desktop.py always passes "--win msix"); harmless.
+
+## v4.9.0 (2026-12-26)
+- Adds the offline markitdown 0.1.10 tool and skill (`helpers/stage_markitdown.py`, `extras/markitdown`).
+  Staged into the packaged copy after robocopy and before hashing; upstream's tree and venv are unchanged.
+- `-NoMarkitdown` builds the previous content. `BUNDLE.json` gains `additions`; schema stays 5.
+- onnxruntime/Magika are replaced by `compat/magika.py`: see docs/09-markitdown.md.

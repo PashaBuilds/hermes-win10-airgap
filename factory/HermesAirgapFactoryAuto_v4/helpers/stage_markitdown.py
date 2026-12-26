@@ -30,7 +30,7 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parents[1] / "extras" / "markitdown"
 SKILL = Path("hermes-agent/skills/productivity/markitdown")
 # DLLs a clean Windows 10 or the payload's own Python folder provides. Anything else a wheel
-# needs must be inside the wheel; see README.md (onnxruntime was left out for this reason).
+# needs must be inside the wheel; see docs/09-markitdown.md (onnxruntime was left out for this reason).
 FORBIDDEN = ("onnxruntime", "magika")
 
 
@@ -64,7 +64,7 @@ def install_wheels(lib: Path, minor: str) -> None:
             shutil.rmtree(tests, ignore_errors=True)
     for name in FORBIDDEN:
         if (lib / name).exists():
-            raise SystemExit(f"{name} must not be shipped (see extras/markitdown/README.md)")
+            raise SystemExit(f"{name} must not be shipped (see docs/09-markitdown.md)")
 
 
 def third_party(lib: Path) -> str:
