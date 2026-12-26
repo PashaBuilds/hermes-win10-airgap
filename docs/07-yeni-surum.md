@@ -47,6 +47,8 @@ Shallow clone ile çalışıyorsan iki sürümü ayrı klasörlere klonlayıp `d
 - **Masaüstü uygulamasının Windows'ta CLI link'i ya da PATH değişikliği yapıp yapmadığı:** `electron/main.ts` → `provisionCliLinks` çağrısı.
 - **Windows 10 desteği:** Electron sürüm notlarında Windows 10'un desteklenmeye devam ettiğinden emin ol.
 
+**markitdown:** Paketteki Python'un alt sürümü (3.14) değişirse derleme durur ve `extras/markitdown/requirements-win32-x64.txt` yeniden üretilmelidir. Bkz. [09-markitdown.md](09-markitdown.md).
+
 ## 4. Derle ve kur
 
 ```bat
