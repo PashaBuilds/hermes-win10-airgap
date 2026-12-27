@@ -21,28 +21,13 @@ Hermes'in kendi `read_file` aracı PDF, PowerPoint, `.xls`, `.doc`, OpenDocument
 - **YouTube, web adresi, Azure Document Intelligence / Content Understanding:** İnternet ister. Pakete konmadı; araç `http(s)://` adresini reddeder ve kendi sürecinde ağ bağlantısını kapatır.
 - **`.doc` ve `.ppt`:** markitdown desteklemiyor, `read_file` kullanılmalı.
 
-## Hangi sürüm giriyor?
-
-Factory v4.10.0'dan itibaren her pakette Microsoft'un deposundaki **en güncel kararlı** markitdown bulunur. Derleme sırasında `helpers/stage_markitdown.py` şunları yapar:
-
-1. `microsoft/markitdown` deposunun `vX.Y.Z` etiketlerinden en yenisini bulur. `v0.1.8b1` gibi ön sürümler sayılmaz.
-2. markitdown'ı PyPI'den değil, o etiketin kaynak kodundan derler. Bağımlılıkları hash'leriyle kilitler; eski kilitteki sürümler uyduğu sürece korunur.
-3. Aracı paketin içine koyar ve orada dener: gereken bütün DLL'ler pakette mi, `markitdown --self-test` geçiyor mu, markitdown'ın kendi testleri paketteki Python ile geçiyor mu.
-4. Üçü de geçerse sürüm pakette kalır. Yayın bittikten sonra `markitdown-version.json` ve kilit dosyası `main`e yazılır ve yeni yedek olur.
-5. Biri geçmezse o sürüm çıkarılır, `markitdown-version.json` içindeki son denenmiş sürüm aynı testlerden geçirilip konur. Release açıklaması hangi sürümün neden kullanıldığını yazar, run'da uyarı görünür.
-6. O da geçmezse derleme durur. Yani markitdown'sız paket yayınlanmaz.
-
-Bu kararın nedeni: bozuk bir markitdown sürümü yeni Hermes paketini geciktirmesin, ama denenmemiş bir sürüm de şirkete gitmesin.
-
-v1.1.1 markitdown eklenmeden önce paketlenmişti. Bu yüzden `hermes-v1.1.1-markitdown` adıyla ikinci bir release'i vardır (`.github/workflows/airgap-repackage.yml`); `hermes-v1.1.1` release'i değişmedi.
-
 ## Pakete nasıl giriyor?
 
 `BuildHermesDesktopWin10.ps1` uygulamayı paket klasörüne kopyaladıktan sonra, manifest hash'lenmeden önce `helpers/stage_markitdown.py` çalışır:
 
 | Yol (`app\resources\agent-payload\` altında) | İçerik |
 |---|---|
-| `extras\markitdown\lib\` | Kaynaktan derlenen markitdown ve hash'i sabitlenmiş Windows x64 / Python 3.14 tekerlekleri (`requirements-win32-x64.txt`) |
+| `extras\markitdown\lib\` | Hash'i sabitlenmiş Windows x64 / Python 3.14 tekerlekleri (`requirements-win32-x64.txt`) |
 | `extras\markitdown\cli.py` | Çevrimdışı komut satırı |
 | `extras\markitdown\THIRD-PARTY.txt` | Paket ve lisans listesi |
 | `bin\markitdown.exe` | `hermes.exe` ile aynı yapıda başlatıcı; paketin kendi Python'unu kullanır |
@@ -73,9 +58,7 @@ Kaynak: `lib\<paket>.dist-info` altındaki lisans ve SBOM dosyaları. Tam paket 
 
 ## Test
 
-- `helpers/check_markitdown.py`: tekerleklerin istediği her DLL pakette ya da Windows'ta var mı, hepsi x64 mü. Her derlemede çalışır.
-- `tests/check_markitdown_versions.py`: yeni sürüm testleri geçince alınıyor mu, geçmeyince son denenmiş sürüme dönülüyor mu.
-- `tests/compare_bundles.py`: yeniden paketlemede markitdown dışında değişen dosya var mı.
+- `tests/check_markitdown.py`: tekerleklerin istediği her DLL pakette ya da Windows'ta var mı, hepsi x64 mü.
 - `.github/workflows/markitdown-skill.yml` → `tests/windows/Test-Markitdown.ps1`: yayınlanmış son paketi kurar, markitdown'lı paketle günceller, Windows Güvenlik Duvarı ile ağı kapatıp doküman çevirir, markitdown'ın kendi testlerini çalıştırır, rollback yapar. Yayınlara dokunmaz.
 - Kurulu makinede: `markitdown --self-test`.
 
@@ -83,5 +66,5 @@ Kaynak: `lib\<paket>.dist-info` altındaki lisans ve SBOM dosyaları. Tam paket 
 
 ## Sürüm yükseltme
 
-- **markitdown:** Kendiliğinden yükselir (yukarıdaki bölüm). Derleme uyarısı yeni sürümün testi geçmediğini söylüyorsa nedenine bak; çoğu zaman `compat/magika.py` ya da `UPSTREAM_TESTS` listesi güncellenmelidir.
-- **Hermes'in Python'u değişirse** (3.14 → 3.15): `stage_markitdown.py` derlemeyi durdurur; `python helpers/stage_markitdown.py --relock 3.15` komutunu çalıştır.
+- **markitdown:** `extras/markitdown/requirements.in` içindeki sürümü değiştir, dosyanın başındaki `uv pip compile` komutunu çalıştır. Sürüm numarası `SKILL.md`, `airgap-release.yml` ve `markitdown-skill.yml` içinde de geçiyor.
+- **Hermes'in Python'u değişirse** (3.14 → 3.15): `stage_markitdown.py` derlemeyi durdurur; aynı komutu yeni `--python-version` ile çalıştır.

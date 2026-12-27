@@ -1,8 +1,9 @@
-# What the bundle needs from markitdown, without a version: helpers/stage_markitdown.py builds the
-# newest stable tag of https://github.com/microsoft/markitdown from source and locks the packages it
-# depends on in requirements-win32-x64.txt. markitdown-version.json names the last version that
-# passed the tests. Regenerate both by hand (any OS, internet, uv on PATH):
-#   python helpers/stage_markitdown.py --relock 3.14      (minor version of the Python in the payload)
+# Input of requirements-win32-x64.txt. Regenerate (any OS, internet) after a version change:
+#   uv pip compile requirements.in --python-version 3.14 --python-platform x86_64-pc-windows-msvc \
+#     --only-binary :all: --generate-hashes --no-emit-package magika --no-emit-package onnxruntime \
+#     --no-emit-package flatbuffers --no-emit-package protobuf --no-emit-package click \
+#     -o requirements-win32-x64.txt
+# --python-version is the minor version of the Python inside the Hermes payload.
 # Left out on purpose: audio-transcription (Google web speech API), youtube-transcription and
 # the az-* extras (Azure services). They need the internet. magika/onnxruntime: see docs/09-markitdown.md.
-markitdown[pptx,docx,xlsx,xls,pdf,outlook]
+markitdown[pptx,docx,xlsx,xls,pdf,outlook]==0.1.10

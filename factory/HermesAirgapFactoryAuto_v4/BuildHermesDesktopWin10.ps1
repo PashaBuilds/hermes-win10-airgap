@@ -1,4 +1,4 @@
-﻿# HermesAirgapFactoryAuto v4.10.0 - MINIMAL Windows 10 Desktop bundle (Internet PC side)
+﻿# HermesAirgapFactoryAuto v4.9.0 - MINIMAL Windows 10 Desktop bundle (Internet PC side)
 #
 # Output: C:\H4\output\HermesAirgapBundle_<tag>_Win10_Desktop.zip  (~0.9 GB expected)
 #   app\                      unpacked Electron Desktop ("Hermes Agent.exe", no MSIX)
@@ -12,8 +12,6 @@
 # download cache is shared across versions (C:\H4\desktop-cache, or the newest
 # existing jobs\*\desktop-cache) so Electron/Python/tools are not re-downloaded.
 # v4.9.0 adds the offline markitdown tool and skill (extras\markitdown, helpers\stage_markitdown.py).
-# v4.10.0 takes the newest stable markitdown from Microsoft's git repository in every build, tests it
-# in the bundle and falls back to the last version that passed; without a working one the build stops.
 # It is staged into the packaged copy, never into upstream's tree. -NoMarkitdown leaves it out.
 # Upstream source is NOT modified: the official desktop preparation runs with an
 # external worker that only selects Python extras (web+mcp) and a tool allowlist.
@@ -33,7 +31,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$FactoryVersion = '4.10.0'
+$FactoryVersion = '4.9.0'
 $ExeName = 'Hermes Agent.exe'
 # Keep in sync with helpers\desktop_minimal_worker.py (ALLOWLIST).
 $ToolAllowlist = @('python', 'uv', 'node', 'npm', 'ffmpeg', 'ripgrep', 'git', 'chromium')
@@ -187,14 +185,21 @@ function Assert-MinimalApp([string]$unpacked, [string]$root, [string]$tag) {
     return $report
 }
 
-function Add-Markitdown([string]$app, [string]$hostPython, [string]$report) {
+function Add-Markitdown([string]$app, [string]$hostPython) {
     # Runs after robocopy and before hashing: app-manifest.tsv, the installer's SHA256 check and
-    # rollback then cover these files like every other app file. Returns the staged version.
+    # rollback then cover these files like every other app file.
     $agent = Join-Path $app 'resources\agent-payload'
-    Run $hostPython @('-I', '-B', (Join-Path $PSScriptRoot 'helpers\stage_markitdown.py'), $agent, '--report', $report)
+    Run $hostPython @('-I', '-B', (Join-Path $PSScriptRoot 'helpers\stage_markitdown.py'), $agent)
+    $saved = @{ P = $env:PYTHONPATH; PH = $env:PYTHONHOME; L = $env:LOCALAPPDATA }
+    try {
+        # The tool keeps its bytecode under %LOCALAPPDATA%; point that away from the build account.
+        $env:LOCALAPPDATA = Join-Path $env:TEMP 'markitdown-selftest'; Mk $env:LOCALAPPDATA
+        Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+        Remove-Item Env:PYTHONHOME -ErrorAction SilentlyContinue
+        Run (Join-Path $agent 'bin\markitdown.exe') @('--self-test')
+    } finally { $env:PYTHONPATH = $saved.P; $env:PYTHONHOME = $saved.PH; $env:LOCALAPPDATA = $saved.L }
     $stray = @(Get-ChildItem -LiteralPath (Join-Path $agent 'extras') -Recurse -Directory -Filter '__pycache__')
-    if ($stray.Count -gt 0) { throw "The tests wrote bytecode into the bundle: $($stray[0].FullName)" }
-    return ([IO.File]::ReadAllText($report) | ConvertFrom-Json)
+    if ($stray.Count -gt 0) { throw "The self-test wrote bytecode into the bundle: $($stray[0].FullName)" }
 }
 
 $oldEnv = @{}
@@ -305,13 +310,11 @@ try {
     $app = Join-Path $pkg 'app'
     & robocopy.exe $unpacked $app /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
     Require ($LASTEXITCODE -le 7) "robocopy failed (exit $LASTEXITCODE)"
-    $markitdown = $null
     if ($NoMarkitdown) { Say 'markitdown left out (-NoMarkitdown)' }
     else {
         Say 'Adding the offline markitdown tool and skill'
-        $markitdown = Add-Markitdown $app (PythonChoice $HostPython) (Join-Path $work 'markitdown.json')
-        Good "markitdown $($markitdown.version) is staged and passed its tests"
-        if ($markitdown.skipped) { Warn "Not the newest markitdown: $($markitdown.skipped)" }
+        Add-Markitdown $app (PythonChoice $HostPython)
+        Good 'markitdown is staged and its self-test passed'
     }
     Say 'Hashing every app file for the offline manifest...'
     $files = @(Get-ChildItem -LiteralPath $app -Recurse -File -Force)
@@ -339,7 +342,7 @@ try {
         installContract = 'legacy-auto-cleanvenv-win10-desktop'; arch = 'win32-x64'; exe = $ExeName
         appFiles = $files.Count; appBytes = $total; manifestSha256 = (Sha $manifest); stampCommit = $stampCommit
         factory = $FactoryVersion; createdUtc = [DateTime]::UtcNow.ToString('o')
-        additions = @(if ($markitdown) { 'markitdown' }); markitdown = $markitdown
+        additions = @(if (-not $NoMarkitdown) { 'markitdown' })
         security = 'No CA/private secrets, no TLS bypass, no source edits in shipped payload'
     }
     WriteUtf8 (Join-Path $pkg 'BUNDLE.json') ($meta | ConvertTo-Json -Depth 5)

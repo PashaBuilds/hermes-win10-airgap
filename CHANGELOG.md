@@ -499,13 +499,6 @@ Bu not, v1.0.8'den sonra gelen ve intranet kurulumunu ilgilendiren değişiklikl
 <!-- factory-changelog:start -->
 ## Factory ve kurulum asistanı
 
-## Factory v4.10.0 — 2026-12-27
-- **Her pakette en güncel markitdown:** Derleme, Microsoft'un deposundaki en yeni kararlı markitdown sürümünü kaynağından derleyip pakete koymakta ve paketin içinde denemektedir. Testler geçmezse son denenmiş sürüm kullanılmakta ve bu release açıklamasına yazılmaktadır. markitdown'sız paket yayınlanmamaktadır.
-- **Aynı Hermes sürümünün ikinci paketi:** Yayınlanmış bir paket, Hermes dosyaları değişmeden bizim eklememizle yeniden paketlenip ayrı bir release olarak yayınlanabilmektedir (ilk örnek: v1.1.1 + markitdown).
-
-## Factory v4.9.0 — 2026-12-26
-- **markitdown eklendi:** Microsoft'un markitdown aracı ve onu kullanan Hermes skill'i pakete girdi. İnternet gerekmemektedir. Ayrıntı: `docs/09-markitdown.md`.
-
 ## Kurulum Asistanı v1.0.4 — 2026-12-09
 - **Kopyala düğmesi:** "Hermes şu an açık" penceresindeki kopyala düğmesi artık okunur. Yazısı "Komutu kopyala"dır. Tıklanınca kısa süre "Kopyalandı" yazar. Düğme listenin altında kesilmez.
 - **Tamam düğmesi:** Mavi düğmenin yazısı beyazdır. İptal ile aynı boydadır.

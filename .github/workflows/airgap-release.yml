@@ -17,11 +17,6 @@
 # - After publish, .github/scripts/gitlab_paketi.py rebuilds the link-free gitlab-paketi/ folder
 #   (README, CHANGELOG, release-notes, SHA256SUMS, paste-ready description), commits it to main
 #   and attaches gitlab-paketi-vX.Y.Z.zip to the same release.
-# - Every bundle carries our markitdown add-on in its newest stable version from Microsoft's git
-#   repository. The factory tests it inside the bundle; when it fails, the last version that passed
-#   is used and the release says so. Without a working markitdown the build stops
-#   (helpers/stage_markitdown.py, docs/09-markitdown.md). A newer version that passed is committed
-#   to main as the new fallback.
 name: Airgap bundle release
 
 on:
@@ -206,10 +201,6 @@ jobs:
           $res = Get-Content (Join-Path $env:FACTORY_ROOT "jobs\${tag}_Slim\result-desktop-win10.json") -Raw | ConvertFrom-Json
           $toolLines = ($res.tools.PSObject.Properties | ForEach-Object { "  - ``$($_.Name)``: $($_.Value) MB" }) -join "`n"
           $mb = [math]::Round($bytes / 1MB, 1)
-          if (-not $meta.markitdown.version) { throw 'BUNDLE.json does not name the markitdown version' }
-          $mdSource = if ($meta.markitdown.version -eq $meta.markitdown.newestStable) { "Microsoft'un deposundaki en güncel kararlı sürümdür." }
-            elseif ($meta.markitdown.newestStable) { "Microsoft'un deposundaki daha yeni sürüm ($($meta.markitdown.newestStable)) paketteki testleri geçmediği için testleri geçen son sürüm kullanılmaktadır." }
-            else { "Derleme sırasında Microsoft'un deposundaki en yeni sürüme bakılamadığı için testleri geçen son sürüm kullanılmaktadır." }
           $notes = @"
           Hermes Agent **$tag** (upstream commit ``$($meta.commit)``) için minimal Windows 10 x64 internetsiz masaüstü paketi.
 
@@ -221,7 +212,7 @@ jobs:
           **İçerik**
           - ``app\``: MSIX'siz Electron masaüstü uygulaması (``Hermes Agent.exe``), tek runtime ``app\resources\agent-payload``.
           - Python eklentileri: core + web + mcp.
-          - markitdown $($meta.markitdown.version): Hermes'in kendi paketinde yer almamaktadır, bu pakete biz ekledik. Word, Excel, PowerPoint, PDF, HTML ve Outlook ``.msg`` dosyalarını internetsiz Markdown'a çevirmektedir. $mdSource
+          - markitdown 0.1.10 skill'i: Word, Excel, PowerPoint, PDF, HTML ve Outlook ``.msg`` dosyalarını internetsiz Markdown'a çevirmektedir.
           - Araçlar:
           $toolLines
           - ``app-manifest.tsv`` ($($rows.Count) dosyanın SHA256'sı), ``BUNDLE.json`` (şema $($meta.schema), ``$($meta.installContract)``).
@@ -232,7 +223,6 @@ jobs:
           - Bütün app dosyaları manifestle yeniden hash'lendi: $($rows.Count)/$($rows.Count) eşleşti.
           - Platform: ELF 0, Mach-O 0. PE makine tipleri: $machines (0x8664 = x64).
           - Upstream uyumluluk kontrolü (``tests/check_worker.py``) OK.
-          - markitdown, paketteki Python ile kendi testlerinden geçti.
 
           **Kurulum (intranet)**
           ``HermesKurulumAsistani.exe`` dosyasını zip'in yanına koyup çalıştırın. Asistan aynı klasördeki zip'i kendiliğinden seçer ve kurulumu ekrandan yürütür. Sorun olursa özet sayfasındaki "Son güncellemeyi geri al" düğmesi son kurulumu geri alır.
@@ -292,21 +282,6 @@ jobs:
             --title $title --notes-file $body
           if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
 
-      # Before the gitlab-paketi step, which stops the job while the Turkish note is still missing.
-      - name: Keep the tested markitdown version as the new fallback
-        if: steps.ver.outputs.skip != 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $dir = 'factory/HermesAirgapFactoryAuto_v4/extras/markitdown'
-          git add -- "$dir/markitdown-version.json" "$dir/requirements-win32-x64.txt"
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) { Write-Host 'markitdown version unchanged'; exit 0 }
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "chore: markitdown $((Get-Content "$dir/markitdown-version.json" -Raw | ConvertFrom-Json).tag) passed in ${{ steps.ver.outputs.rtag }}"
-          git push origin HEAD:main
-          exit 0
 
       - name: Build gitlab-paketi and attach zip
         if: steps.ver.outputs.skip != 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

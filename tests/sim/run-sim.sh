@@ -28,7 +28,7 @@ mapfile -t PS1 < <(find "$REPO/factory" "$REPO/pilots" -name '*.ps1')
 if ps "$REPO/tests/parse.ps1" "${PS1[@]}" >/dev/null; then ok "parse ${#PS1[@]} scripts"; else bad "parse"; ps "$REPO/tests/parse.ps1" "${PS1[@]}"; fi
 
 # ------------------------------------------------------------------ factory -PackageOnly
-echo "== 1. Factory v4.10.0 BuildHermesDesktopWin10.ps1 -PackageOnly"
+echo "== 1. Factory v4.9.0 BuildHermesDesktopWin10.ps1 -PackageOnly"
 F="$REPO/factory/HermesAirgapFactoryAuto_v4"
 TF="$W/factory"; cp -a "$F" "$TF"
 # Linux paths are neither <=24 chars nor drive-letter paths: relax only ShortRoot's two checks.

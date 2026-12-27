@@ -175,8 +175,8 @@ $oldRoot = (Get-ChildItem $oldDir -Directory | Select-Object -First 1).FullName
 Check 'old bundle installed (script exit 0)' ($LASTEXITCODE -eq 0) "exit=$LASTEXITCODE"
 $oldVer = Hermes-Version
 Write-Host "  old: $oldVer"
-$oldTag = ([IO.Path]::GetFileName($OldZip) -replace '^HermesAirgapBundle_(v[0-9.]+)[-_].*$', '$1')
-$newTag = ([IO.Path]::GetFileName($NewZip) -replace '^HermesAirgapBundle_(v[0-9.]+)[-_].*$', '$1')
+$oldTag = ([IO.Path]::GetFileName($OldZip) -replace '^HermesAirgapBundle_(v[0-9.]+)_.*$', '$1')
+$newTag = ([IO.Path]::GetFileName($NewZip) -replace '^HermesAirgapBundle_(v[0-9.]+)_.*$', '$1')
 Check "hermes --version shows $oldTag before the upgrade" ($oldVer -match [regex]::Escape($oldTag.TrimStart('v')))
 
 # user data that must survive the upgrade

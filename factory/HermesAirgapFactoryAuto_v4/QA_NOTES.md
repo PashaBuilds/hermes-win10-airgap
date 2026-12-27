@@ -146,8 +146,3 @@ static textual assertions; real Windows v4.3 run not yet independently tested.
   Staged into the packaged copy after robocopy and before hashing; upstream's tree and venv are unchanged.
 - `-NoMarkitdown` builds the previous content. `BUNDLE.json` gains `additions`; schema stays 5.
 - onnxruntime/Magika are replaced by `compat/magika.py`: see docs/09-markitdown.md.
-
-## v4.10.0 (2026-12-27)
-- Every build takes the newest stable markitdown tag of microsoft/markitdown, builds it from source, tests it
-  inside the payload and falls back to `extras/markitdown/markitdown-version.json`; no working markitdown = no bundle.
-- `BUNDLE.json` gains `markitdown` (version, commit, newestStable, skipped); schema stays 5.

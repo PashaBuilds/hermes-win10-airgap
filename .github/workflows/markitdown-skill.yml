@@ -1,30 +1,27 @@
 # Tests the offline markitdown add-on on Windows with a published bundle, without building Hermes again
 # and without touching any release: takes the newest hermes-v* zip, lets the factory repackage it with
 # markitdown (-PackageOnly, same code as the daily build), installs it over the published bundle and
-# converts documents while Windows Firewall blocks the bundle's programs. Also tests that the factory
-# takes a newer stable markitdown when it passes and keeps the last good one when it does not.
+# converts documents while Windows Firewall blocks the bundle's programs.
 name: markitdown skill
 
 on:
   push:
     paths:
       - 'factory/HermesAirgapFactoryAuto_v4/BuildHermesDesktopWin10.ps1'
-      - 'factory/HermesAirgapFactoryAuto_v4/helpers/*markitdown.py'
+      - 'factory/HermesAirgapFactoryAuto_v4/helpers/stage_markitdown.py'
       - 'factory/HermesAirgapFactoryAuto_v4/extras/**'
       - 'factory/HermesAirgapFactoryAuto_v4/templates/Desktop*'
-      - 'tests/check_markitdown_versions.py'
-      - 'tests/compare_bundles.py'
+      - 'tests/check_markitdown.py'
       - 'tests/windows/**'
       - 'tests/sim/**'
       - '.github/workflows/markitdown-skill.yml'
   pull_request:
     paths:
       - 'factory/HermesAirgapFactoryAuto_v4/BuildHermesDesktopWin10.ps1'
-      - 'factory/HermesAirgapFactoryAuto_v4/helpers/*markitdown.py'
+      - 'factory/HermesAirgapFactoryAuto_v4/helpers/stage_markitdown.py'
       - 'factory/HermesAirgapFactoryAuto_v4/extras/**'
       - 'factory/HermesAirgapFactoryAuto_v4/templates/Desktop*'
-      - 'tests/check_markitdown_versions.py'
-      - 'tests/compare_bundles.py'
+      - 'tests/check_markitdown.py'
       - 'tests/windows/**'
       - 'tests/sim/**'
       - '.github/workflows/markitdown-skill.yml'
@@ -60,17 +57,33 @@ jobs:
         id: py
         with:
           python-version: '3.13'
-      - name: Newest published bundle and Hermes source
-        shell: pwsh
-        run: .\tests\windows\Get-PublishedBundle.ps1
-      - name: Which markitdown version is taken (newer one passes, newer one fails)
+      - name: Newest published bundle, Hermes source and markitdown's sample files
         shell: pwsh
         run: |
-          $from = "C:\H4\jobs\${env:TAG}_Slim\src\apps\desktop\release\win-unpacked\resources\agent-payload"
-          robocopy $from C:\mdv /E /MT:16 /NFL /NDL /NJH /NJS /NP | Out-Null
-          & '${{ steps.py.outputs.python-path }}' -B tests\check_markitdown_versions.py C:\mdv
-          if ($LASTEXITCODE -ne 0) { throw 'check_markitdown_versions.py failed' }
-          Remove-Item -Recurse -Force C:\mdv
+          reg add 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem' /v LongPathsEnabled /t REG_DWORD /d 1 /f | Out-Null
+          git config --system core.longpaths true
+          $rtag = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=50" --jq '[.[] | select(.tag_name | test("^hermes-v[0-9.]+$"))][0].tag_name'
+          $tag = $rtag -replace '^hermes-', ''
+          $name = "HermesAirgapBundle_${tag}_Win10_Desktop"
+          New-Item -ItemType Directory -Force C:\dl, C:\old | Out-Null
+          gh release download $rtag --repo $env:GITHUB_REPOSITORY --dir C:\dl --pattern "$name.zip" --pattern "$name.zip.sha256"
+          if ($LASTEXITCODE -ne 0) { throw 'download failed' }
+          $sha = (Get-FileHash "C:\dl\$name.zip" -Algorithm SHA256).Hash
+          if ($sha -ne (Get-Content "C:\dl\$name.zip.sha256" -Raw).Trim().Split(' ')[0]) { throw 'published zip does not match its .sha256' }
+          tar.exe -xf "C:\dl\$name.zip" -C C:\old
+          $src = "C:\H4\jobs\${tag}_Slim\src"
+          git clone --quiet --depth 1 --branch $tag https://github.com/NousResearch/hermes-agent.git $src
+          $u = "$src\apps\desktop\release\win-unpacked"
+          robocopy "C:\old\$name\app" $u /E /MT:16 /NFL /NDL /NJH /NJS /NP | Out-Null
+          # From the first release that already carries the add-on, start again from the plain payload.
+          foreach ($p in 'extras\markitdown', 'bin\markitdown.exe', 'hermes-agent\skills\productivity\markitdown') {
+            Remove-Item -Recurse -Force "$u\resources\agent-payload\$p" -ErrorAction SilentlyContinue
+          }
+          git clone --quiet --depth 1 --branch v0.1.10 https://github.com/microsoft/markitdown.git C:\markitdown
+          & '${{ steps.py.outputs.python-path }}' -m pip install --quiet pefile
+          & '${{ steps.py.outputs.python-path }}' -m pip install --quiet --target C:\mdtest\pytest pytest
+          "TAG=$tag" >> $env:GITHUB_ENV
+          "NAME=$name" >> $env:GITHUB_ENV
           exit 0
       - name: Repackage with this factory (Windows PowerShell 5.1)
         shell: pwsh
@@ -79,14 +92,13 @@ jobs:
             -File factory\HermesAirgapFactoryAuto_v4\BuildHermesDesktopWin10.ps1 -VersionRef $env:TAG -FactoryRoot C:\H4 `
             -PackageOnly -HostPython '${{ steps.py.outputs.python-path }}'
           if ($LASTEXITCODE -ne 0) { throw 'factory failed' }
-          & '${{ steps.py.outputs.python-path }}' tests\compare_bundles.py "C:\old\$env:NAME" "C:\H4\pd\$env:NAME"
-          if ($LASTEXITCODE -ne 0) { throw 'files other than the add-on changed' }
+          & '${{ steps.py.outputs.python-path }}' tests\check_markitdown.py "C:\H4\pd\$env:NAME\app\resources\agent-payload"
+          if ($LASTEXITCODE -ne 0) { throw 'check_markitdown.py failed' }
           $old = (Get-Item "C:\dl\$env:NAME.zip").Length; $new = (Get-Item "C:\H4\output\$env:NAME.zip").Length
           $line = 'Bundle {0}: {1:n1} MB published, {2:n1} MB with markitdown (+{3:n1} MB)' -f $env:TAG, ($old/1MB), ($new/1MB), (($new-$old)/1MB)
           Write-Host $line; $line >> $env:GITHUB_STEP_SUMMARY
           New-Item -ItemType Directory -Force C:\new | Out-Null
           tar.exe -xf "C:\H4\output\$env:NAME.zip" -C C:\new
-          .\tests\windows\Get-MarkitdownTests.ps1 "C:\new\$env:NAME" '${{ steps.py.outputs.python-path }}'
           exit 0
       - name: Install, convert offline, roll back
         shell: powershell
