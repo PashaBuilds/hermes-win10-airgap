@@ -19,12 +19,6 @@
 | 23.10 | v4.8, v0.22.4 | Hazırlık ve paketleme OK, bundled CLI `v0.22.4 · stable`; araç listesi doğru; paketleme Türkçe İ hatasıyla durdu → v4.8.1 |
 | 23.10 | v4.8.1 `-PackageOnly` | ZIP üretildi |
 
-### GitHub'ın Windows makinesi (Windows Server, PS 5.1)
-
-| Tarih | Ne | Sonuç |
-|---|---|---|
-| 26.12 | markitdown eklentisi (factory v4.9.0), v1.1.1 paketinin üzerine güncelleme | Paket 1.030,9 MB → 1.076,9 MB. Skill yeni kurulumda ve güncellemede geldi, aynı adlı kullanıcı skill'i korundu. Ağ kapalıyken 10 örnek dosya çevrildi, markitdown'ın kendi testlerinden 969'u geçti, rollback çalıştı. Windows 10 LTSC'de denenmedi. Bkz. [09-markitdown.md](09-markitdown.md) |
-
 ## 5.2 Simülasyon (Linux, PowerShell 7.4.6, stub exe'ler)
 
 ```bash

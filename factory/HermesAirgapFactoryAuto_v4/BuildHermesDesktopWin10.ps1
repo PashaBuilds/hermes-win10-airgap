@@ -1,4 +1,4 @@
-﻿# HermesAirgapFactoryAuto v4.9.0 - MINIMAL Windows 10 Desktop bundle (Internet PC side)
+﻿# HermesAirgapFactoryAuto v4.8.2 - MINIMAL Windows 10 Desktop bundle (Internet PC side)
 #
 # Output: C:\H4\output\HermesAirgapBundle_<tag>_Win10_Desktop.zip  (~0.9 GB expected)
 #   app\                      unpacked Electron Desktop ("Hermes Agent.exe", no MSIX)
@@ -11,8 +11,6 @@
 # checkout is cloned into C:\H4\jobs\<tag>_Slim\src when missing. The Desktop
 # download cache is shared across versions (C:\H4\desktop-cache, or the newest
 # existing jobs\*\desktop-cache) so Electron/Python/tools are not re-downloaded.
-# v4.9.0 adds the offline markitdown tool and skill (extras\markitdown, helpers\stage_markitdown.py).
-# It is staged into the packaged copy, never into upstream's tree. -NoMarkitdown leaves it out.
 # Upstream source is NOT modified: the official desktop preparation runs with an
 # external worker that only selects Python extras (web+mcp) and a tool allowlist.
 # Packaging runs the official desktop.py (+ "--dir"). Upstream always passes "--win msix", so an
@@ -22,7 +20,6 @@ param(
     [string]$VersionRef = 'latest',
     [string]$FactoryRoot = 'C:\H4',
     [switch]$PackageOnly,
-    [switch]$NoMarkitdown,
     [string]$CaFile = '',
     [string]$HostPython = ''
 )
@@ -31,7 +28,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$FactoryVersion = '4.9.0'
+$FactoryVersion = '4.8.2'
 $ExeName = 'Hermes Agent.exe'
 # Keep in sync with helpers\desktop_minimal_worker.py (ALLOWLIST).
 $ToolAllowlist = @('python', 'uv', 'node', 'npm', 'ffmpeg', 'ripgrep', 'git', 'chromium')
@@ -185,23 +182,6 @@ function Assert-MinimalApp([string]$unpacked, [string]$root, [string]$tag) {
     return $report
 }
 
-function Add-Markitdown([string]$app, [string]$hostPython) {
-    # Runs after robocopy and before hashing: app-manifest.tsv, the installer's SHA256 check and
-    # rollback then cover these files like every other app file.
-    $agent = Join-Path $app 'resources\agent-payload'
-    Run $hostPython @('-I', '-B', (Join-Path $PSScriptRoot 'helpers\stage_markitdown.py'), $agent)
-    $saved = @{ P = $env:PYTHONPATH; PH = $env:PYTHONHOME; L = $env:LOCALAPPDATA }
-    try {
-        # The tool keeps its bytecode under %LOCALAPPDATA%; point that away from the build account.
-        $env:LOCALAPPDATA = Join-Path $env:TEMP 'markitdown-selftest'; Mk $env:LOCALAPPDATA
-        Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
-        Remove-Item Env:PYTHONHOME -ErrorAction SilentlyContinue
-        Run (Join-Path $agent 'bin\markitdown.exe') @('--self-test')
-    } finally { $env:PYTHONPATH = $saved.P; $env:PYTHONHOME = $saved.PH; $env:LOCALAPPDATA = $saved.L }
-    $stray = @(Get-ChildItem -LiteralPath (Join-Path $agent 'extras') -Recurse -Directory -Filter '__pycache__')
-    if ($stray.Count -gt 0) { throw "The self-test wrote bytecode into the bundle: $($stray[0].FullName)" }
-}
-
 $oldEnv = @{}
 foreach ($key in @('TEMP', 'TMP', 'UV_NATIVE_TLS', 'UV_SYSTEM_CERTS', 'SSL_CERT_FILE', 'NODE_OPTIONS', 'NODE_EXTRA_CA_CERTS', 'npm_config_cafile', 'PYTHONPATH', 'PYTHONHOME', 'PATH', 'RELEASE_CLAIM_TAG', 'RELEASE_CLAIM_OBJECT')) { $oldEnv[$key] = [Environment]::GetEnvironmentVariable($key, 'Process') }
 $transcript = $false
@@ -310,12 +290,6 @@ try {
     $app = Join-Path $pkg 'app'
     & robocopy.exe $unpacked $app /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
     Require ($LASTEXITCODE -le 7) "robocopy failed (exit $LASTEXITCODE)"
-    if ($NoMarkitdown) { Say 'markitdown left out (-NoMarkitdown)' }
-    else {
-        Say 'Adding the offline markitdown tool and skill'
-        Add-Markitdown $app (PythonChoice $HostPython)
-        Good 'markitdown is staged and its self-test passed'
-    }
     Say 'Hashing every app file for the offline manifest...'
     $files = @(Get-ChildItem -LiteralPath $app -Recurse -File -Force)
     $lines = New-Object System.Collections.Generic.List[string]
@@ -342,7 +316,6 @@ try {
         installContract = 'legacy-auto-cleanvenv-win10-desktop'; arch = 'win32-x64'; exe = $ExeName
         appFiles = $files.Count; appBytes = $total; manifestSha256 = (Sha $manifest); stampCommit = $stampCommit
         factory = $FactoryVersion; createdUtc = [DateTime]::UtcNow.ToString('o')
-        additions = @(if (-not $NoMarkitdown) { 'markitdown' })
         security = 'No CA/private secrets, no TLS bypass, no source edits in shipped payload'
     }
     WriteUtf8 (Join-Path $pkg 'BUNDLE.json') ($meta | ConvertTo-Json -Depth 5)

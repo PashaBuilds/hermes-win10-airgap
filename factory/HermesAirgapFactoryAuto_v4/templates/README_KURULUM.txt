@@ -1,4 +1,4 @@
-﻿HERMES - WINDOWS 10 INTRANET MASAÜSTÜ PAKETİ (minimal, factory v4.9.0)
+﻿HERMES - WINDOWS 10 INTRANET MASAÜSTÜ PAKETİ (minimal, factory v4.8.2)
 Sürüm: BUNDLE.json -> "release"
 =============================================================================
 
@@ -10,10 +10,6 @@ Sürüm: BUNDLE.json -> "release"
                        chromium (tarayıcı aracı browser_exec bunu kullanır).
                        Upstream v1.0.0 Chromium'u ilk kullanımda indirir. Bu paket
                        aynı derlemeyi içinde taşır. İntranet makinesi indirmez.
-- markitdown           Word, Excel, PowerPoint, PDF, HTML ve Outlook .msg dosyalarını Markdown'a
-                       çevirir, internet istemez (app\resources\agent-payload\extras\markitdown).
-                       Hermes'te "markitdown" skill'i olarak görünür. Kontrol: yeni terminalde
-                       "markitdown --self-test". OCR ve ses dökümü yoktur.
 - Yok                  llama.cpp (yerel model sunucusu), cua-driver (bilgisayar kontrolü),
                        gh (GitHub CLI), bws (Bitwarden), MSIX. Modeller şirket sunucusunda.
 
