@@ -12,6 +12,8 @@ Her airgap release'inin açıklaması, o Hermes sürümünde bir önceki sürüm
 
 Notta `**Sürümün adı: …**` satırı varsa bu ad release başlığına da yazılır, ör. `Hermes v1.1.0: The Marquee Release - Windows 10 airgap paketi`. Notlar şirket içinde paylaşıldığı için bu reponun durduğu hesaba bağlantı içermez; script böyle bağlantıları çıkarır, CI da kontrol eder.
 
+Dosya adında ek varsa (ör. `v1.1.1-markitdown.md`), aynı Hermes sürümünün bizim eklememizle hazırlanan ikinci paketidir. Release etiketi `hermes-v1.1.1-markitdown` olur ve `.github/workflows/airgap-repackage.yml` tarafından yayınlanır. Notlarda `v1.1.1 + markitdown` diye yazılır ve v1.1.1 ile v1.1.2 arasında sıralanır.
+
 Var olan bir release'in yalnızca özetini yenilemek için **Actions → Release notes (Turkish summary only) → Run workflow** çalıştırılır ve sürüm girilir (ör. `v0.22.5`). Bu iş zip'e dokunmaz; yalnızca açıklamanın özet bölümünü (birikimli geçmiş dahil), `SURUM-NOTLARI` dosyasını ve repo içindeki `CHANGELOG.md` airgap bölümünü günceller. `dry_run` seçilirse sadece özeti gösterir.
 
 > Not: GitHub Models 30 Temmuz 2026'da kapatıldığı için `GITHUB_TOKEN` ile ücretsiz model çağrısı artık mümkün değil; otomatik özet için ayrı bir API anahtarı gerekir.

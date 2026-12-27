@@ -1,11 +1,11 @@
 """Check the staged markitdown add-on inside a payload (any OS; needs `pefile`).
 
-    python3 tests/check_markitdown.py <...\\resources\\agent-payload>
+    python3 helpers/check_markitdown.py <...\\resources\\agent-payload>
 
 Fails when a DLL that a wheel imports is neither shipped nor part of Windows 10 or the payload's
 Python. A CI runner has the Visual C++ runtime installed and would hide such a gap; a company PC
 may not have it. Also checks that no telemetry-carrying onnxruntime slipped in and that every
-executable is win-x64.
+executable is win-x64. stage_markitdown.py runs the same check before it accepts a markitdown version.
 """
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ WINDOWS = {"advapi32.dll", "bcrypt.dll", "bcryptprimitives.dll", "crypt32.dll", 
            "ws2_32.dll"}
 
 
-def main() -> int:
-    payload = Path(sys.argv[1])
+def check(payload: Path) -> tuple[list[str], int]:
+    """(problems, number of binaries checked)"""
     home = payload / "extras" / "markitdown"
     python = next((payload / "tools").glob("python-*"))
     shipped = {p.name.lower() for p in home.rglob("*.dll")} | {p.name.lower() for p in python.glob("*.dll")}
@@ -45,9 +45,14 @@ def main() -> int:
     for name in ("cli.py", "compat/magika.py", "THIRD-PARTY.txt"):
         if not (home / name).is_file():
             problems.append(f"missing {name}")
+    return problems, len(binaries)
+
+
+def main() -> int:
+    problems, count = check(Path(sys.argv[1]))
     for problem in problems:
         print("PROBLEM:", problem)
-    print(f"{len(binaries)} binaries checked:", "REVIEW NEEDED" if problems else "OK")
+    print(f"{count} binaries checked:", "REVIEW NEEDED" if problems else "OK")
     return 1 if problems else 0
 
 

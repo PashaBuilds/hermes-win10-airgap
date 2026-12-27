@@ -1,4 +1,4 @@
-﻿HERMES - WINDOWS 10 INTRANET MASAÜSTÜ PAKETİ (minimal, factory v4.9.0)
+﻿HERMES - WINDOWS 10 INTRANET MASAÜSTÜ PAKETİ (minimal, factory v4.10.0)
 Sürüm: BUNDLE.json -> "release"
 =============================================================================
 

@@ -14,7 +14,7 @@ metadata:
 
 # Markitdown Skill
 
-Converts local documents to Markdown with Microsoft's markitdown 0.1.10, installed with this
+Converts local documents to Markdown with Microsoft's markitdown, installed with this
 Hermes package. It works without internet. It does not do OCR, describe images, transcribe
 audio or fetch web pages, and it never changes the source file.
 
@@ -53,6 +53,7 @@ markitdown "a.docx" "b.xlsx" "mail.msg" --out-dir "md"
 | Wrong or missing extension | `markitdown "in.dat" -x .docx` |
 | Garbled Turkish in an old CSV or TXT | `markitdown "in.csv" -c cp1254 -o "out.md"` |
 | Check the installation | `markitdown --self-test` |
+| Installed version | `markitdown --version` |
 
 Exit codes: 0 converted, 1 failed, 2 wrong usage, 3 no text in the document. Messages go to stderr.
 

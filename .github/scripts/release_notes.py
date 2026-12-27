@@ -12,6 +12,10 @@ The current version's Turkish notes sit at the top of the release body. A "Önce
 section with every older airgap package follows. Repo CHANGELOG.md is regenerated from the
 same release-notes files (airgap section only; factory history is preserved).
 
+A tag may carry a suffix, e.g. v1.1.1-markitdown: a second package of the same Hermes version with
+something added (airgap-repackage.yml). It sorts right after v1.1.1 and before v1.1.2 and is written
+as "v1.1.1 + markitdown"; its note is release-notes/v1.1.1-markitdown.md.
+
 Outputs:
   --out-summary  SURUM-NOTLARI-<tag>.md (current summary + download/install footer + previous
                  versions; mail-ready)
@@ -30,7 +34,7 @@ START, END = '<!-- surum-notlari:start -->', '<!-- surum-notlari:end -->'
 AIRGAP_START, AIRGAP_END = '<!-- airgap-changelog:start -->', '<!-- airgap-changelog:end -->'
 FACTORY_START, FACTORY_END = '<!-- factory-changelog:start -->', '<!-- factory-changelog:end -->'
 TR_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
-STABLE = re.compile(r'^v(\d+)\.(\d+)\.(\d+)$')
+STABLE = re.compile(r'^v(\d+)\.(\d+)\.(\d+)(?:-([a-z][a-z0-9]*))?$')
 # GitHub release body limit is ~125_000 characters. Fold older notes before we get close.
 BODY_SOFT_LIMIT = 110_000
 KEEP_EXPANDED = 3
@@ -65,7 +69,7 @@ def release_name(note):
 
 def release_title(tag, note):
     name = release_name(note)
-    return f'Hermes {tag}{": " + name if name else ""} - Windows 10 airgap paketi'
+    return f'Hermes {label(tag)}{": " + name if name else ""} - Windows 10 airgap paketi'
 
 
 def self_test():
@@ -83,6 +87,11 @@ def self_test():
         'Hermes v1.2.3: The X Release - Windows 10 airgap paketi'
     assert version_heading('v1.2.3', '1 Ocak 2026', name='The X Release') == '### Hermes v1.2.3 (The X Release) — 1 Ocak 2026'
     assert version_heading('v1.2.3', '1 Ocak 2026', level=2) == '## Hermes v1.2.3 — 1 Ocak 2026'
+    tags = ['v1.1.10', 'v1.1.2', 'v1.1.1-markitdown', 'v1.1.1', 'v1.0.8']
+    assert sorted(tags, key=ver) == tags[::-1]
+    assert ver('v1.1.1b1') is None and ver('v1.1.1-') is None
+    assert version_heading('v1.1.1-markitdown', '1 Ocak 2026') == '### Hermes v1.1.1 + markitdown — 1 Ocak 2026'
+    assert release_title('v1.1.1-markitdown', None) == 'Hermes v1.1.1 + markitdown - Windows 10 airgap paketi'
     log('self-test OK')
     return 0
 
@@ -102,8 +111,18 @@ def gh(path):
 
 
 def ver(tag):
+    """Sort key: (major, minor, patch, suffix); the plain package comes first."""
     m = STABLE.match(tag or '')
-    return tuple(map(int, m.groups())) if m else None
+    return (*map(int, m.groups()[:3]), m[4] or '') if m else None
+
+
+def upstream_tag(tag):
+    return tag.split('-')[0]
+
+
+def label(tag):
+    """How a tag is written in the notes: v1.1.1-markitdown -> v1.1.1 + markitdown"""
+    return tag.replace('-', ' + ')
 
 
 def tr_date(iso):
@@ -171,7 +190,7 @@ def note_for_tag(tag, ndir, missing=None):
 
 
 def version_heading(tag, date, level=3, name=''):
-    head = '#' * level + f' Hermes {tag}' + (f' ({name})' if name else '')
+    head = '#' * level + f' Hermes {label(tag)}' + (f' ({name})' if name else '')
     return f'{head} — {date}' if date else head
 
 
@@ -266,7 +285,7 @@ def upstream_releases():
     out = []
     for page in range(1, 6):
         rows = gh(f'repos/{UP}/releases?per_page=100&page={page}')
-        out += [r for r in rows if not r['draft'] and not r['prerelease'] and ver(r['tag_name'])]
+        out += [r for r in rows if not r['draft'] and not r['prerelease'] and '-' not in r['tag_name'] and ver(r['tag_name'])]
         if len(rows) < 100:
             break
     return sorted(out, key=lambda r: ver(r['tag_name']))
@@ -353,7 +372,7 @@ def main():
     a = ap.parse_args()
     tag = a.tag.strip()
     zip_name = f'HermesAirgapBundle_{tag}_Win10_Desktop'
-    up_url = f'https://github.com/{UP}/releases/tag/{tag}'
+    up_url = f'https://github.com/{UP}/releases/tag/{upstream_tag(tag)}'
     ndir = a.notes_dir or default_notes_dir()
     missing = []
 
@@ -362,7 +381,7 @@ def main():
     try:
         dates = airgap_release_dates(a.repo)
         ups = upstream_releases()
-        cur = next((r for r in ups if r['tag_name'] == tag), None)
+        cur = next((r for r in ups if r['tag_name'] == upstream_tag(tag)), None)
         if cur:
             date, up_body = tr_date(cur.get('published_at') or ''), (cur.get('body') or '').strip()
         prev, prev_kind = previous_tag(tag, ups, a.repo)
@@ -374,11 +393,11 @@ def main():
     if tag not in dates:
         dates[tag] = today_tr()
 
-    span = f'{prev} → {tag}' if prev else tag
+    span = f'{label(prev)} → {label(tag)}' if prev else label(tag)
     name = release_name(read_curated(tag, ndir))
     head = f'## Hermes Agent {span}{" (" + name + ")" if name else ""}: bu sürümde neler var?\n\n'
     meta = [f'Upstream yayın tarihi: {date}' if date else None,
-            f'karşılaştırma: {prev_kind} {prev}' if prev else None]
+            f'karşılaştırma: {prev_kind} {label(prev)}' if prev else None]
     meta = ' · '.join(m for m in meta if m)
     if meta:
         head += f'_{meta}_\n\n'
@@ -390,7 +409,7 @@ def main():
     if summary is None and prev:
         try:
             blob = '\n\n'.join(f"# {r['tag_name']}\n{(r.get('body') or '').strip()}" for r in window) or up_body
-            summary, why = llm_summary(tag, prev, blob, commit_subjects(prev, tag))
+            summary, why = llm_summary(tag, prev, blob, commit_subjects(upstream_tag(prev), upstream_tag(tag)))
             source = 'llm' if summary else why
         except Exception as e:  # noqa: BLE001
             source = f'özet girdisi alınamadı: {type(e).__name__}'

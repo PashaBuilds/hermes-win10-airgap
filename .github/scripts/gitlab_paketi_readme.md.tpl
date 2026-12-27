@@ -6,6 +6,8 @@ Bu proje, interneti olmayan bir Windows bilgisayara Hermes Agent kurmak için ge
 
 Hermes airgap paketi, masaüstü uygulamasını ve gerekli çalışma ortamını içeren tek bir zip dosyasıdır. Paket internet bağlantısı istemez. Modeller şirket içindeki sunuculardan gelir. Resmî kurulum paketi Windows 10'a kurulamaz çünkü daha yeni bir sistem ister. Bu paket ise Windows 10 üzerinde, MSIX kullanmadan çalışır.
 
+Paketlere Microsoft'un açık kaynak markitdown aracını biz ekliyoruz. Hermes'in kendi paketinde bu araç yoktur. v1.1.1 + markitdown paketinden itibaren her pakette yer alır ve Word, Excel, PowerPoint, PDF, HTML ve Outlook `.msg` dosyalarını internetsiz Markdown'a çevirir.
+
 Güncel paket sürümü **{{TAG}}** değerini taşır. Kurulum Asistanı sürümü **v{{INSTALLER_VERSION}}** değerini taşır.
 
 ## Hangi dosyaları indiririm?
@@ -100,7 +102,7 @@ Hermes ev klasörü `%LOCALAPPDATA%\hermes` yolundadır. Kurulum yedeği `%LOCAL
 - `README.md` bu kılavuzu tutar.
 - `CHANGELOG.md` birikimli sürüm geçmişini tutar.
 - `release-notes/` klasörü her sürümün Türkçe notunu tutar.
-- `RELEASE-ACIKLAMASI-{{TAG}}.md` dosyası Releases sayfasına yapıştırılacak kısa açıklamayı tutar. Yalnızca bu sürümün öne çıkanları, kurulum özeti ve SHA256 değerleri yer alır.
+- `RELEASE-ACIKLAMASI-{{FILE_TAG}}.md` dosyası Releases sayfasına yapıştırılacak kısa açıklamayı tutar. Yalnızca bu sürümün öne çıkanları, kurulum özeti ve SHA256 değerleri yer alır.
 - `SHA256SUMS.txt` zip ve exe bütünlük özetini tutar.
 - `.gitignore` zip ve exe dosyalarının yanlışlıkla commit edilmesini önler.
 

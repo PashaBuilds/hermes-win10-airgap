@@ -26,7 +26,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import release_notes as rn  # noqa: E402
 
 FORBIDDEN = re.compile(r'https?://|www\.|github|\.com\b|\.io\b', re.I)
-STABLE = re.compile(r'^v(\d+)\.(\d+)\.(\d+)$')
 INSTALLER_TAG = re.compile(r'^kurulum-asistani-v(\d+)\.(\d+)\.(\d+)$')
 SHA256_RE = re.compile(r'\b([0-9a-fA-F]{64})\b')
 
@@ -239,8 +238,8 @@ def lookup_latest_installer(repo: str):
 
 def dates_from_changelog(changelog: str) -> dict:
     dates = {}
-    for m in re.finditer(r'^## Hermes (v\d+\.\d+\.\d+)(?: \([^)\n]*\))? — ([^\n]+)\s*$', changelog, re.M):
-        dates[m.group(1)] = m.group(2).strip()
+    for m in re.finditer(r'^## Hermes (v\d+\.\d+\.\d+(?: \+ \w+)?)(?: \([^)\n]*\))? — ([^\n]+)\s*$', changelog, re.M):
+        dates[m.group(1).replace(' + ', '-')] = m.group(2).strip()
     return dates
 
 
@@ -381,7 +380,7 @@ def build_release_description(tag: str, highlights: list[str],
                               name: str = '') -> str:
     if not highlights:
         raise SystemExit(f'no highlights could be derived from release-notes/{tag}.md')
-    parts = [f'# Hermes Agent {tag}{": " + name if name else ""}', '']
+    parts = [f'# Hermes Agent {rn.label(tag)}{": " + name if name else ""}', '']
     parts.append('## Bu sürümde öne çıkanlar')
     parts.append('')
     parts.extend(highlights)
@@ -456,7 +455,7 @@ def build(a: argparse.Namespace) -> int:
     if tag == 'auto':
         tag = published_notes_tag(ndir, repo)
         log(f'auto tag -> {tag}')
-    if not STABLE.match(tag):
+    if not rn.ver(tag):
         raise SystemExit(f'Stable tag expected (vX.Y.Z), got {tag!r}')
     out_dir = os.path.abspath(a.out)
     changelog_src = a.changelog or os.path.join(root, 'CHANGELOG.md')
@@ -505,7 +504,8 @@ def build(a: argparse.Namespace) -> int:
 
     tpl = open(template_path(), encoding='utf-8').read()
     readme = render(tpl, {
-        'TAG': tag,
+        'TAG': rn.label(tag),
+        'FILE_TAG': tag,
         'ZIP_NAME': zip_name,
         'ZIP_SHA256': zip_sha,
         'EXE_NAME': exe_name,

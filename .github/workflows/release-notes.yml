@@ -58,7 +58,8 @@ jobs:
         run: |
           set -euo pipefail
           tag=''
-          newest="$(ls release-notes | sed -nE 's#^(v[0-9]+\.[0-9]+\.[0-9]+)\.md$#\1#p' | sort -V | tail -n 1)"
+          # v1.1.1-markitdown is a second package of v1.1.1 (airgap-repackage.yml); it sorts right after it.
+          newest="$(ls release-notes | sed -nE 's#^(v[0-9]+\.[0-9]+\.[0-9]+(-[a-z][a-z0-9]*)?)\.md$#\1#p' | sort -V | tail -n 1)"
           echo "newest=$newest" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then
             tag="$(echo "$INPUT_TAG" | tr -d '[:space:]')"
@@ -68,14 +69,14 @@ jobs:
             if [ -n "${BEFORE:-}" ] && [ "$BEFORE" != '0000000000000000000000000000000000000000' ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
               changed="$(git diff --name-only "$BEFORE" "$GITHUB_SHA")"
               if ! echo "$changed" | grep -qE '^\.github/(scripts/(release_notes\.py|gitlab_paketi\.py|gitlab_paketi_readme\.md\.tpl)|workflows/release-notes\.yml)$'; then
-                tag="$(echo "$changed" | sed -nE 's#^release-notes/(v[0-9]+\.[0-9]+\.[0-9]+)\.md$#\1#p' | sort -V | tail -n 1)"
+                tag="$(echo "$changed" | sed -nE 's#^release-notes/(v[0-9]+\.[0-9]+\.[0-9]+(-[a-z][a-z0-9]*)?)\.md$#\1#p' | sort -V | tail -n 1)"
               fi
             fi
             if [ -z "$tag" ]; then
               tag="$newest"
             fi
           fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Stable tag expected, got '$tag'"; exit 1; }
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z][a-z0-9]*)?$ ]] || { echo "Stable tag expected, got '$tag'"; exit 1; }
           if ! gh release view "hermes-$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then echo "No release hermes-$tag"; exit 1; fi
             echo "hermes-$tag is not released yet; the release run will pick up these notes."
