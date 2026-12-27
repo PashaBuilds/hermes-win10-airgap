@@ -153,7 +153,7 @@ jobs:
           if ($sha -ne $shaFile) { throw '.sha256 file does not match ZIP' }
           $bytes = (Get-Item $zip).Length
           if ($bytes -lt 300MB -or $bytes -gt 1900MB) { throw "Implausible ZIP size: $bytes bytes" }
-          foreach ($f in 'app-manifest.tsv','BUNDLE.json','InstallOrUpdateHermesAirgapped.ps1','InstallOrUpdateHermesAirgapped.bat','RollbackHermesAirgapped.bat','README_KURULUM.txt','app\Hermes Agent.exe','app\resources\agent-payload\bin\hermes.exe','app\resources\agent-payload\bin\markitdown.exe','app\resources\agent-payload\hermes-agent\skills\productivity\markitdown\SKILL.md') {
+          foreach ($f in 'app-manifest.tsv','BUNDLE.json','InstallOrUpdateHermesAirgapped.ps1','InstallOrUpdateHermesAirgapped.bat','RollbackHermesAirgapped.bat','README_KURULUM.txt','app\Hermes Agent.exe','app\resources\agent-payload\bin\hermes.exe') {
             if (-not (Test-Path -LiteralPath (Join-Path $pkg $f))) { throw "Bundle missing $f" }
           }
           $meta = Get-Content (Join-Path $pkg 'BUNDLE.json') -Raw | ConvertFrom-Json
@@ -212,7 +212,6 @@ jobs:
           **İçerik**
           - ``app\``: MSIX'siz Electron masaüstü uygulaması (``Hermes Agent.exe``), tek runtime ``app\resources\agent-payload``.
           - Python eklentileri: core + web + mcp.
-          - markitdown 0.1.10 skill'i: Word, Excel, PowerPoint, PDF, HTML ve Outlook ``.msg`` dosyalarını internetsiz Markdown'a çevirmektedir.
           - Araçlar:
           $toolLines
           - ``app-manifest.tsv`` ($($rows.Count) dosyanın SHA256'sı), ``BUNDLE.json`` (şema $($meta.schema), ``$($meta.installContract)``).

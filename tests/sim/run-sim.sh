@@ -28,7 +28,7 @@ mapfile -t PS1 < <(find "$REPO/factory" "$REPO/pilots" -name '*.ps1')
 if ps "$REPO/tests/parse.ps1" "${PS1[@]}" >/dev/null; then ok "parse ${#PS1[@]} scripts"; else bad "parse"; ps "$REPO/tests/parse.ps1" "${PS1[@]}"; fi
 
 # ------------------------------------------------------------------ factory -PackageOnly
-echo "== 1. Factory v4.9.0 BuildHermesDesktopWin10.ps1 -PackageOnly"
+echo "== 1. Factory v4.8.2 BuildHermesDesktopWin10.ps1 -PackageOnly"
 F="$REPO/factory/HermesAirgapFactoryAuto_v4"
 TF="$W/factory"; cp -a "$F" "$TF"
 # Linux paths are neither <=24 chars nor drive-letter paths: relax only ShortRoot's two checks.
@@ -46,13 +46,13 @@ echo '{}' > "$A/manifest.json"; echo '{}' > "$A/tools/facts.json"; echo '{}' > "
 echo '{"commit":"4d04303818b61bf3aa09278af48356315515965b","baseVersion":"0.22.4","updateMechanism":"app-installer"}' > "$A/hermes-agent/install-stamp.json"
 echo x > "$U/locales/tr.pak"; echo license > "$U/LICENSE.electron.txt"
 cp "$HERE/stubs/hermes.exe" "$A/bin/hermes.exe"; cp "$HERE/stubs/Hermes Agent.exe" "$U/Hermes Agent.exe"
-ps "$TF/BuildHermesDesktopWin10.ps1" -VersionRef v0.22.4 -FactoryRoot "$H4" -PackageOnly -NoMarkitdown > "$W/factory.log" 2>&1; rc=$?
+ps "$TF/BuildHermesDesktopWin10.ps1" -VersionRef v0.22.4 -FactoryRoot "$H4" -PackageOnly > "$W/factory.log" 2>&1; rc=$?
 ZIP="$H4/output/HermesAirgapBundle_v0.22.4_Win10_Desktop.zip"
 check "factory exit 0" "[ $rc -eq 0 ]"
 check "bundle ZIP + .sha256 written" "[ -f '$ZIP' ] && [ -f '$ZIP.sha256' ]"
 check "BUNDLE.json schema 5 / contract" "unzip -p '$ZIP' '*/BUNDLE.json' | grep -q 'legacy-auto-cleanvenv-win10-desktop'"
 mkdir -p "$A/tools/llamacpp-cuda-11671-win32-x64"
-ps "$TF/BuildHermesDesktopWin10.ps1" -VersionRef v0.22.4 -FactoryRoot "$H4" -PackageOnly -NoMarkitdown > "$W/factory_forbidden.log" 2>&1; rc=$?
+ps "$TF/BuildHermesDesktopWin10.ps1" -VersionRef v0.22.4 -FactoryRoot "$H4" -PackageOnly > "$W/factory_forbidden.log" 2>&1; rc=$?
 check "factory refuses an excluded tool (llamacpp)" "[ $rc -ne 0 ] && grep -q 'Excluded tool still present' '$W/factory_forbidden.log'"
 rmdir "$A/tools/llamacpp-cuda-11671-win32-x64"
 
