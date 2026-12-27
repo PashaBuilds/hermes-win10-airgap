@@ -237,6 +237,8 @@ Check 'skip run finished without error' (-not (El $win 'RunErrorText')) $(NameOf
 Click $win 'NextBtn'
 Wait-For { (El $win 'SummaryTitle') -or (El $win 'ModelEnableCheck') } 60 'after skip run' | Out-Null
 if (El $win 'ModelEnableCheck') {
+    # Next stays disabled while the assistant reads the current model (see the second run below).
+    Wait-For { (El $win 'NextBtn').Current.IsEnabled } 60 'current model read (skip run)' | Out-Null
     $m = (El $win 'ModelEnableCheck').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
     if ($m.Current.ToggleState -eq [System.Windows.Automation.ToggleState]::On) { $m.Toggle() }
     Click $win 'NextBtn'
